@@ -29,7 +29,7 @@ button:disabled{opacity:.45;cursor:default}
 #fir circle:nth-of-type(2n){animation-delay:-1.2s}#fir circle:nth-of-type(3n){animation-delay:-1.9s}
 @keyframes lux{from{opacity:.5}}
 #off{position:fixed;z-index:9;top:0;left:0;right:0;background:var(--gold);color:var(--plum);text-align:center;font-weight:600;padding:6px 12px}
-#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:24px;margin:auto;width:fit-content;max-width:480px;background:var(--night);border-radius:12px;padding:12px 18px;font-weight:600;text-align:center}
+#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:96px;margin:auto;width:fit-content;max-width:480px;background:var(--night);border-radius:12px;padding:12px 18px;font-weight:600;text-align:center}
 main{position:relative;padding:82px 20px 24px}
 /* inizio */
 #home{max-width:560px;margin:auto;padding-top:120px;text-align:center}
@@ -98,6 +98,18 @@ main{position:relative;padding:82px 20px 24px}
 #bar label{display:flex;align-items:center;gap:8px}
 #auto.on{background:var(--paper);color:var(--plum)}
 #bar .end{margin-left:auto}
+#sus{background:var(--gold);color:var(--plum);border-radius:12px;padding:8px 18px;font-weight:600;font-size:clamp(17px,1.7vw,26px);text-align:center;animation:batte .7s infinite alternate}
+@keyframes batte{to{transform:scale(1.05)}}
+#ballBox.many{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 6cqw}
+#ballBox.many .ball{--d:min(39cqh,40cqw)}#ballBox.many .ball::after{display:none}
+.ball.oops::after{display:none}
+.ball.oops{transform-origin:50% 50%;filter:grayscale(.75);transform:rotate(172deg);transition:transform .8s;animation:giro .8s}
+@keyframes giro{from{transform:none;filter:none}}
+.drunk #board{animation:onda 5s ease-in-out infinite alternate}.drunk #ballBox{animation:onda 3.4s ease-in-out infinite alternate-reverse}
+@keyframes onda{from{transform:rotate(-1.1deg) skewX(-.8deg)}to{transform:rotate(1.1deg) skewX(.8deg)}}
+#fx{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+#fx p{position:absolute;bottom:90px;background:var(--paper);color:var(--plum);border-radius:16px 16px 16px 3px;padding:10px 18px;font-weight:600;font-size:clamp(20px,2.2vw,32px);max-width:80vw;animation:sale 4.2s forwards}
+@keyframes sale{0%{transform:translateY(60px) scale(.6);opacity:0}8%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-45vh);opacity:0}}
 /* vincite */
 #win{position:fixed;inset:0;z-index:20;background:#33031fee;display:grid;place-items:center;align-content:center;gap:18px;padding:20px;text-align:center;overflow:hidden;width:100%;min-height:0;border-radius:0;color:#fff}
 #win h2{font-size:clamp(56px,14vw,190px);color:var(--gold);animation:pop .7s}
@@ -161,6 +173,11 @@ dialog .seg{background:var(--night)}dialog .seg button{background:none}dialog .s
 .ppl li{padding:7px 6px 7px 14px}.ppl li div{flex:1}.ppl li div>*{display:block}.ppl li span{font-size:14px;line-height:1.3}
 #now{position:sticky;top:0;z-index:5;margin:0 -20px;padding:12px 20px;background:var(--deep);display:flex;align-items:center;gap:14px}
 #now .big{flex:none;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--plum);font:400 40px/1 'Alfa Slab One',serif}
+#now .bigs{display:flex;flex-wrap:wrap;gap:4px;flex:none}#now .k3,#now .k4{width:100px}#now .k3 .big,#now .k4 .big{width:48px;height:48px;font-size:23px}#now .oops{filter:grayscale(.8);transform:rotate(180deg)}
+.rx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rx button{padding:6px 2px;font-size:15px}
+#call{position:sticky;bottom:14px;z-index:6;min-height:66px;font:400 28px/1 'Alfa Slab One',serif;box-shadow:0 8px 24px #33031fb0}
+#call:disabled{opacity:1;background:#c99a4a}
+.hint{font-size:14px;color:var(--soft);margin:0 0 10px}
 #now p{font:400 20px/1.15 'Alfa Slab One',serif}
 #now .last{justify-content:flex-start;min-height:0;margin-top:7px;gap:5px}#now .last b{width:32px;height:32px;font-size:14px;background:var(--bg)}
 #phone .prz{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -184,7 +201,7 @@ dialog .seg{background:var(--night)}dialog .seg button{background:none}dialog .s
 <main id="lobby" hidden>
 <section><h1>Tombola di Natale</h1><div id="qr"></div><p>Inquadra il codice col telefono e scegli le tue cartelle: da una a quattro a testa.</p></section>
 <section><h2 id="cnt"></h2><div id="grid" class="hund"></div><ul id="ppl" class="ppl"></ul></section>
-<section class="pot"><h2>Premi</h2>
+<section class="pot"><h2>Partita</h2><div class="seg" id="kind"><button data-w="0">Normale</button><button data-w="1">Tombolata ubriaca</button></div><h2>Premi</h2>
 <div class="seg" id="cur"><button data-u="fic">Fiche virtuali</button><button data-u="eur">Euro</button></div>
 <div class="two"><label>Costo di una cartella<input id="price" inputmode="decimal"></label><label data-cur="eur">Oppure totale in palio<input id="total" inputmode="decimal"></label><label data-cur="fic">Fiche a testa<input id="stack" inputmode="numeric"></label><label data-cur="fic" class="wide">Quanto vale una fiche, in euro (facoltativo)<input id="val" inputmode="decimal" placeholder="Niente soldi, solo gioco"></label></div>
 <div class="seg" id="mode"><button data-m="cresc">Crescenti</button><button data-m="pari">Parti uguali</button></div>
@@ -195,12 +212,13 @@ dialog .seg{background:var(--night)}dialog .seg button{background:none}dialog .s
 </main>
 <main id="tab" hidden><div id="play">
 <div id="board"></div>
-<div id="side"><div id="ballBox"></div><p id="say" role="status"></p><div id="last" class="last"></div><ul id="prz" class="prz"></ul></div>
+<div id="side"><div id="ballBox"></div><p id="say" role="status"></p><p id="sus" hidden></p><div id="last" class="last"></div><ul id="prz" class="prz"></ul></div>
 <div id="bar"><button id="draw" class="main">Estrai</button><button id="auto"></button><label>ogni <output id="secO"></output><input type="range" id="sec" min="4" max="20" aria-label="Secondi tra un numero e l'altro" style="width:130px"></label>
 <select id="voce2" aria-label="Voce"><option value="nap">Napoletano</option><option value="rom">Romano</option><option value="ita">Solo numeri</option><option value="reg">Registrata</option><option value="off">Senza voce</option></select>
 <button id="rep">Ripeti</button><span class="end row"><button id="who">Giocatori</button><button id="full">Schermo intero</button></span></div>
 </div></main>
 <main id="phone" hidden></main>
+<div id="fx" aria-live="polite"></div>
 <button id="win" hidden></button>
 <dialog id="dlg"></dialog>
 <!-- librerie incluse: mqtt.js 5.10.1 (MIT), qrcode-generator 1.4.4 (MIT) -->
@@ -2559,35 +2577,33 @@ function split(T, w, chips) { // monete da 50 centesimi (da 10 se il totale è p
 }
 const prizes = s => s.pot.man || split(potOf(s), W[s.pot.mode], fic(s));
 
-// tutto si ricava da numeri usciti + cartelle prese
+// s.wins = premi assegnati, in ordine. Chi segna in automatico vince da solo, chi segna a mano deve chiamare.
+// Chi chiama lo stesso premio prima del numero successivo divide. Se nessuno chiama, il premio resta in palio.
+const hits = s => { const h = Object.fromEntries(taken(s).map(c => [c, [0, 0, 0]])); for (const n of s.drawn) for (const c in h) { const i = CARDS[c - 1].indexOf(n); if (i >= 0) h[c][i / 9 | 0]++; } return h; };
+const cur = s => s.wins.at(-1)?.t === s.tn && s.wins.length ? s.wins.length - 1 : s.wins.length;
+function qual(s, id, p, h = hits(s)) {
+  return taken(s).filter(c => s.own[c] === id).flatMap(c => { const m = Math.max(...h[c]), full = h[c][0] + h[c][1] + h[c][2] === 15;
+    return p < 4 ? (m >= p + 2 ? [{ c, r: h[c].indexOf(m) }] : []) : full && !(p === 5 && s.wins[4].w.some(y => y.c === c)) ? [{ c, r: 0 }] : []; });
+}
+const noMore = s => s.wins.length > 5 || (s.wins.length === 5 && taken(s).length <= s.wins[4].w.length);
 function calc(s) {
-  const cs = taken(s), hit = Object.fromEntries(cs.map(c => [c, [0, 0, 0]])), wins = []; let pi = 0;
-  s.drawn.forEach((n, at) => {
-    const w = [];
-    for (const c of cs) {
-      const i = CARDS[c - 1].indexOf(n); if (i < 0) continue;
-      const r = i / 9 | 0, h = hit[c]; h[r]++;
-      if (pi < 4 ? h[r] === pi + 2 : pi === 4 ? h[0] + h[1] + h[2] === 15 : pi === 5 && h[0] + h[1] + h[2] === 15) w.push({ c, r });
-    }
-    if (w.length) { wins[pi] = { at, n, w }; pi++; }
-  });
-  const done = pi > 5 || s.drawn.length === 90 || (pi === 5 && cs.length <= wins[4].w.length);
-  const pr = prizes(s).slice(); if (done && pi === 5) { pr[4] += pr[5]; pr[5] = 0; } // tombolino di nessuno: va alla tombola
+  const wins = s.wins.map(x => ({ ...x, w: x.w.map(y => ({ ...y })) })), pi = wins.length, done = noMore(s) || s.over || s.phase === 'end';
+  const pr = prizes(s).slice(); if (done && pi) for (let i = pi; i < 6; i++) { pr[pi - 1] += pr[i]; pr[i] = 0; } // premi rimasti: all'ultimo vinto
   const u = fic(s) ? 50 : 1;
   wins.forEach((x, i) => {
     const k = x.w.length, b = Math.floor(pr[i] / u / k) * u; let m = pr[i] - b * k;
-    const to = i < 4 ? 4 : i === 4 && !(done && pi === 5) ? 5 : -1; // la fiche che non si può dividere passa alla tombola (o al tombolino)
-    if (u > 1 && m && to > 0) { pr[to] += m; pr[i] -= m; m = 0; }
+    const to = i < 4 ? 4 : i === 4 ? 5 : -1; // la fiche che non si può dividere passa alla tombola (o al tombolino)
+    if (u > 1 && m && to > 0 && (to < pi || !done)) { pr[to] += m; pr[i] -= m; m = 0; }
     x.w.forEach((y, j) => y.e = b + (j * u < m ? u : 0));
   });
-  return { wins, pi, done, pr, hit };
+  return { wins, pi, done, pr, hit: hits(s) };
 }
 const nameOf = (s, c) => s.players[s.own[c]]?.name || 'Ospite';
 // fiche: quante ne ha adesso un giocatore = partenza + aggiunte + saldo delle partite finite + partita in corso
 const acc = (s, id) => s.acc[id] || { x: 0, net: 0 };
 const mineOf = (s, id) => taken(s).filter(c => s.own[c] === id).length;
 const wonBy = (s, id, R = calc(s)) => R.wins.reduce((t, x) => t + x.w.reduce((a, y) => a + (s.own[y.c] === id ? y.e : 0), 0), 0);
-const netOf = (s, id) => acc(s, id).net + (s.phase === 'end' ? 0 : wonBy(s, id) - mineOf(s, id) * s.pot.price);
+const netOf = (s, id) => acc(s, id).net + (s.phase === 'end' || (s.over && !s.wins.length) ? 0 : wonBy(s, id) - mineOf(s, id) * s.pot.price);
 const bal = (s, id) => s.pot.stack + acc(s, id).x + netOf(s, id);
 const names = (s, w) => [...new Set(w.map(x => nameOf(s, x.c)))].join(', ');
 
@@ -2633,7 +2649,7 @@ const pref = LS.get('voce', { v: 'nap', uri: '' });
 const say = (parts, cb) => {
   const y = window.speechSynthesis; if (!y || pref.v === 'off') return cb?.();
   y.cancel(); const vo = voices.find(v => v.voiceURI === pref.uri) || voices[0];
-  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'it-IT'; if (vo) u.voice = vo; u.rate = .9; if (cb && i === parts.length - 1) u.onend = cb; y.speak(u); });
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'it-IT'; if (vo) u.voice = vo; u.rate = S?.drunk ? .72 : .9; if (S?.drunk) u.pitch = .8; if (cb && i === parts.length - 1) u.onend = u.onerror = cb; y.speak(u); });
 };
 // ---------- voci registrate: 1-90 i numeri, 91-96 i premi; restano nel browser e si esportano in un file ----------
 let clips = {}, clipD = 'nap', playing = 0, src;
@@ -2651,15 +2667,18 @@ async function play(k) { // toglie il silenzio ai bordi e pareggia il volume
   try { src?.stop(); } catch {} src = ac.createBufferSource(); src.buffer = a; src.connect(g).connect(ac.destination); src.start(0, from, len); playing = Date.now() + len * 1000;
   await new Promise(ok => src.onended = ok);
 }
-const sayNum = async (n, then = [], pz) => {
-  if (pref.v !== 'reg' || !clips[n]) return sayTTS(n, then);
-  try { window.speechSynthesis?.cancel(); await play(n); } catch { return sayTTS(n, then); }
-  if (!then.length || S?.drawn.at(-1) !== n) return;
-  if (pz != null && clips[91 + pz]) { try { await play(91 + pz); return say([then[1]]); } catch {} }
-  say([then.join(' ')]);
+let sayId = 0;
+const parts = n => [dia() === 'nap' ? napNum(n) : String(n), ...(phrase(n, dia()) ? [spoken(phrase(n, dia()))] : [])];
+const sayNum = async (ns, then = [], pz) => {
+  ns = [].concat(ns); const my = ++sayId;
+  if (pref.v !== 'reg' || !ns.some(n => clips[n])) return say([...ns.flatMap(parts), ...then]);
+  window.speechSynthesis?.cancel();
+  for (const n of ns) { if (clips[n]) { try { await play(n); } catch { await new Promise(ok => say(parts(n), ok)); } } else await new Promise(ok => say(parts(n), ok)); if (my !== sayId) return; }
+  if (then.length) sayWin(then, pz);
 };
+const sayWin = async (then, pz) => { const my = ++sayId; if (pref.v === 'reg' && clips[91 + pz]) { try { await play(91 + pz); if (my === sayId) say(then.slice(1)); return; } catch {} } say(then); };
 const dia = () => pref.v === 'reg' ? clipD : pref.v;
-const sayTTS = (n, then = []) => say([dia() === 'nap' ? napNum(n) : String(n), ...(phrase(n, dia()) ? [spoken(phrase(n, dia()))] : []), ...then]);
+
 function loadVoices() {
   voices = (window.speechSynthesis?.getVoices() || []).filter(v => /^it/i.test(v.lang));
   $('vox').innerHTML = voices.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('') || '<option>Nessuna voce italiana su questo dispositivo</option>';
@@ -2669,16 +2688,26 @@ function tone(seq) {
   if (!ac || pref.v === 'off') return; const t0 = ac.currentTime;
   for (const [f, t, d] of seq) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + t); g.gain.linearRampToValueAtTime(.16, t0 + t + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + t + d); o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + d); }
 }
-const fresh = () => ({ v: 1, phase: 'lobby', round: 1, players: {}, own: {}, drawn: [], acc: {}, pot: { cur: 'fic', price: 50, stack: 1000, val: 0, total: null, mode: 'cresc', man: null }, auto: false, sec: 8, voce: 'nap', cond: '' });
+function noise(dur, f) { // applausi e bussolotti
+  if (!ac || pref.v === 'off') return; const n = ac.sampleRate * dur | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); f(d, ac.sampleRate, n);
+  const q = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .35; q.buffer = b; q.connect(g).connect(ac.destination); q.start();
+}
+const claps = (count, dec) => (d, R, n) => { for (let k = 0; k < count; k++) { const o = Math.random() * n * .85 | 0, a = .3 + Math.random() * .5; for (let i = 0; i < R * .03 && o + i < n; i++) d[o + i] += (Math.random() * 2 - 1) * a * Math.exp(-i / (R * dec)); } };
+function sweep(fs, dur, type = 'sine', v = .14) { if (!ac || pref.v === 'off') return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(fs[0], t); fs.slice(1).forEach((f, i) => o.frequency.linearRampToValueAtTime(f, t + dur * (i + 1) / (fs.length - 1))); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + dur * .8); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(ac.destination); o.start(); o.stop(t + dur); }
+const RX = [['Fischia', n => `${n} fischia`, () => sweep([1500, 2600, 2500, 1400, 2900, 1700], .9)], ['Applaudi', n => `${n} applaude`, () => noise(1.8, claps(130, .006))], ['Mescola!', n => `${n}: \u00abMescola!\u00bb`, () => noise(1.1, claps(26, .0025))], ['Nooo!', n => `${n}: \u00abNooo!\u00bb`, () => sweep([330, 311, 233, 116], 1.2, 'sawtooth', .07)]];
+let fxN = 0;
+function bubble(t) { const e = document.createElement('p'); e.textContent = t; e.style.left = 4 + (fxN++ * 23) % 60 + '%'; $('fx').append(e); setTimeout(() => e.remove(), 4200); while ($('fx').children.length > 8) $('fx').firstChild.remove(); }
+const rxAt = {};
+const fresh = () => ({ v: 1, phase: 'lobby', round: 1, players: {}, own: {}, drawn: [], wins: [], tn: 0, grp: [], fake: null, over: false, drunk: false, acc: {}, pot: { cur: 'fic', price: 50, stack: 1000, val: 0, total: null, mode: 'cresc', man: null }, auto: false, sec: 8, voce: 'nap', cond: '' });
 function commit() { S.v++; S.voce = dia(); LS.set('banco', { code, S, at: Date.now() }); send('s', S, true); drawHost(); }
 function openHost(saved) {
-  host = true; code = saved ? saved.code : rid(5); S = saved ? { ...fresh(), ...saved.S } : fresh(); S.pot = { ...fresh().pot, ...S.pot }; S.auto = false;
+  host = true; code = saved ? saved.code : rid(5); S = saved ? { ...fresh(), ...saved.S } : fresh(); S.pot = { ...fresh().pot, ...S.pot }; S.auto = false; S.fake = null;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
   try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {}
   const k = qrcode(0, 'M'); k.addData(location.origin + location.pathname + '?t=' + code); k.make();
   $('qr').innerHTML = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replaceAll('black', '#3a0424').replaceAll('white', '#fff8ee') + `<b>${code}</b>`;
   potFields();
-  shown = S.drawn.length; loadVoices(); awake(); commit(); connect(onReq, () => send('s', S, true));
+  shown = S.drawn.length; loadVoices(); awake(); commit(); connect(onReq, () => send('s', S, true)); if (S.over && S.phase === 'play') finish();
 }
 const num = c => c ? String(c / 100).replace('.', ',') : '';
 function potFields() { $('price').value = num(S.pot.price); $('total').value = S.pot.total != null ? num(S.pot.total) || '0' : ''; $('stack').value = num(S.pot.stack); $('val').value = num(S.pot.val); }
@@ -2696,34 +2725,88 @@ function onReq(d) {
   if (d.op === 'take' && S.phase === 'lobby' && n >= 1 && n <= 100 && !S.own[n] && mineOf(S, d.id) < MAX && (!fic(S) || bal(S, d.id) >= S.pot.price)) { S.own[n] = d.id; return commit(); }
   if (d.op === 'drop' && S.phase === 'lobby' && S.own[n] === d.id) { delete S.own[n]; return commit(); }
   if (d.op === 'take' || d.op === 'drop') return void send('s', S, true);
-  if (d.id !== S.cond || seenR.has(d.r)) return; seenR.add(d.r); // comandi di chi conduce dal telefono
+  if (seenR.has(d.r)) return; seenR.add(d.r);
+  if (d.op === 'rx') { const x = RX[n]; if (!x || Date.now() - (rxAt[d.id] || 0) < 1500) return; rxAt[d.id] = Date.now(); bubble(x[1](p.name)); return x[2](); }
+  if (d.op === 'call') return called(d.id);
+  if (d.id !== S.cond) return; // comandi di chi conduce dal telefono
   if (d.op === 'go' && S.phase === 'lobby') start(); else if (d.op === 'draw') draw(); else if (d.op === 'auto') setAuto(!!d.on); else if (d.op === 'ok') closeWin();
 }
 setInterval(() => host && send('s', S, true), 15000);
 const broke = () => fic(S) ? Object.keys(S.players).filter(id => mineOf(S, id) && bal(S, id) < 0) : [];
-function start() { if (S.phase !== 'lobby' || !taken(S).length || broke().length) return; S.phase = 'play'; S.drawn = []; shown = 0; commit(); }
+const clean = () => Object.assign(S, { drawn: [], wins: [], tn: 0, grp: [], fake: null, over: false });
+function start() { if (S.phase !== 'lobby' || !taken(S).length || broke().length) return; S.phase = 'play'; clean(); shown = 0; commit(); }
+const rand = n => { const lim = 4294967296 - 4294967296 % n; let x; do x = crypto.getRandomValues(new Uint32Array(1))[0]; while (x >= lim); return x % n; };
+const pick = a => a[rand(a.length)];
+const inSack = () => Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.drawn.includes(n));
+let winPend = false, finT, fakeT, nearSaid = '';
+// ---------- tombolata ubriaca: chi estrae si confonde. Il numero sbagliato non vale mai. ----------
+const OOPS = {
+  no: { nap: ["Anze no, aggio sbagliato!", "No no, chisto nun vale!", "Scusate, aggio visto doppio!"], rom: ["Anzi no, me so' sbajato!", "No no, questo nun vale!", "Scusate, ce vedo doppio!"], ita: ['Anzi no, ho sbagliato!', 'No no, questo non vale!', 'Scusate, ci vedo doppio!'] },
+  gira: { nap: ["Aspe', 'o tenevo a capa sotto!"], rom: ["Aspe', lo tenevo ar contrario!"], ita: ['Aspetta, lo tenevo al contrario!'] },
+  gia: { nap: ["Ah, chisto è già asciuto!"], rom: ["Ah, questo è già uscito!"], ita: ['Ah, questo è già uscito!'] },
+  tanti: { nap: ["Pigliateve chiste tutte 'nzieme!"], rom: ["Tiè, pijateveli tutti insieme!"], ita: ['Prendeteli tutti insieme!'] },
+};
+const oops = k => pick(OOPS[k][dia()] || OOPS[k].ita);
 function draw() {
-  if (S.phase !== 'play' || Date.now() - lastDraw < 1200) return;
-  closeWin(); lastDraw = Date.now();
-  const left = []; for (let i = 1; i <= 90; i++) if (!S.drawn.includes(i)) left.push(i);
-  const lim = 4294967296 - 4294967296 % left.length; let x; do x = crypto.getRandomValues(new Uint32Array(1))[0]; while (x >= lim);
-  const n = left[x % left.length]; S.drawn.push(n);
-  const R = calc(S), w = R.wins.find(q => q.at === S.drawn.length - 1);
-  if (R.done) { if (fic(S)) for (const id of Object.keys(S.players)) S.acc[id] = { x: acc(S, id).x, net: netOf(S, id) }; S.phase = 'end'; S.auto = false; }
-  nextAt = Date.now() + S.sec * 1000 + (w ? 7000 : 0);
-  commit(); tone([[520, 0, .12], [660, .1, .12], [880, .2, .3]]);
-  if (w) { const i = R.wins.indexOf(w); sayNum(n, [`${PZ[i]}!`, `${names(S, w.w)}!`], i); winT = setTimeout(() => openWin(R, i), 2600); }
-  else { sayNum(n); if (R.done) winT = setTimeout(finale, 2600); }
+  if (S.phase !== 'play' || S.over || S.fake || winPend || S.drawn.length >= 90 || Date.now() - lastDraw < 1200) return;
+  closeWin(); lastDraw = Date.now(); const x = S.drunk && S.tn ? rand(100) : 99;
+  if (x < 28) { // annuncia un numero e poi ci ripensa
+    const sack = inSack(); let k = 'no', n = pick(sack);
+    if (x < 9 && S.drawn.length > 3) { k = 'gia'; n = pick(S.drawn); }
+    else if (x < 17) { const g = sack.filter(m => m > 9 && m % 10 && m % 11 && sack.includes(m % 10 * 10 + (m / 10 | 0))); if (g.length) { k = 'gira'; n = pick(g); } }
+    S.fake = { n, no: '' }; nextAt = Date.now() + 1e6; commit(); tone([[520, 0, .12], [660, .1, .12], [880, .2, .3]]); sayNum(n);
+    fakeT = setTimeout(() => { S.fake.no = oops(k); commit(); sweep([420, 180], .5, 'sawtooth', .05); say([spoken(S.fake.no)]); fakeT = setTimeout(() => { S.fake = null; pull(k === 'gira' ? [n % 10 * 10 + (n / 10 | 0)] : null); }, 2600); }, 2900);
+    return;
+  }
+  pull(null, x < 50 ? 3 + rand(2) : 1);
 }
-const setAuto = on => { S.auto = on && S.phase === 'play'; nextAt = Date.now() + (S.drawn.length ? 1500 : 300); commit(); };
+function pull(fixed, many = 1) {
+  const got = fixed || []; while (got.length < many && S.drawn.length + got.length < 90) got.push(pick(inSack().filter(n => !got.includes(n))));
+  S.drawn.push(...got); S.grp = got; S.tn++;
+  const h = hits(S), p = S.wins.length, w = p > 5 ? [] : Object.keys(S.players).filter(id => S.players[id].auto).flatMap(id => qual(S, id, p, h));
+  if (w.length) S.wins.push({ t: S.tn, w });
+  const near = suspense(S), tail = got.length > 1 ? [spoken(oops('tanti'))] : [];
+  nextAt = Date.now() + S.sec * 1000 + (w.length ? 7000 : 0) + (got.length - 1) * 2500;
+  commit(); tone([[520, 0, .12], [660, .1, .12], [880, .2, .3]]);
+  if (w.length) { winPend = true; sayNum(got, [`${PZ[p]}!`, `${names(S, w)}!`], p); winT = setTimeout(() => { winPend = false; openWin(p); }, 2600 + (got.length - 1) * 1500); }
+  else if (near && near !== nearSaid) { nearSaid = near; sayNum(got, [near]); sweepBeat(); } else sayNum(got, tail);
+  ending(w.length ? 10500 : 12000);
+}
+const sweepBeat = () => tone([[90, .9, .18], [80, 1.12, .25], [90, 1.9, .18], [80, 2.12, .25]]);
+function ending(ms) { // la partita si chiude da sola, lasciando il tempo di chiamare a chi ha fatto lo stesso premio
+  if (!noMore(S) && S.drawn.length < 90) return;
+  if (!S.over) { S.over = true; S.auto = false; commit(); } clearTimeout(finT); finT = setTimeout(finish, ms);
+}
+function finish() {
+  if (S.phase !== 'play' || !S.over) return;
+  if (fic(S)) { const a = Object.keys(S.players).map(id => [id, { x: acc(S, id).x, net: netOf(S, id) }]); for (const [id, v] of a) S.acc[id] = v; }
+  S.phase = 'end'; closeWin(); commit(); finale();
+}
+const callAt = {};
+function called(id) {
+  const p = cur(S); if (S.phase !== 'play' || S.fake || p > 5 || !mineOf(S, id) || Date.now() - (callAt[id] || 0) < 2500) return;
+  const x = S.wins[p]; if (x?.w.some(y => S.own[y.c] === id)) return; callAt[id] = Date.now();
+  const w = qual(S, id, p); if (!w.length) { bubble(`${S.players[id].name} chiama ${PZ[p].toLowerCase()}, ma non ce l'ha!`); return sweep([330, 311, 233, 116], 1.2, 'sawtooth', .07); }
+  if (x) x.w.push(...w); else S.wins.push({ t: S.tn, w, q: 1 });
+  nextAt = Math.max(nextAt, Date.now() + S.sec * 1000 + 6000); commit(); if (!winPend) { clearTimeout(winT); openWin(p); }
+  sayWin([`${PZ[p]}!`, `${S.players[id].name}!`], p); ending(8000);
+}
+// a chi manca poco, dalla tombola in poi
+function suspense(s) {
+  const p = s.wins.length; if (s.phase !== 'play' || s.over || p < 4 || p > 5) return '';
+  const h = hits(s), m = {}; for (const c of taken(s)) { if (p === 5 && s.wins[4].w.some(y => y.c === c)) continue; const k = 15 - h[c][0] - h[c][1] - h[c][2], id = s.own[c]; if (k > 0) m[id] = Math.min(m[id] ?? 99, k); }
+  const b = Math.min(...Object.values(m)); if (b > 2) return ''; const who = Object.keys(m).filter(id => m[id] === b).map(id => s.players[id]?.name || 'Ospite');
+  return `A ${who.length > 3 ? `${who.length} giocatori` : who.join(who.length === 2 ? ' e ' : ', ')} ${b === 1 ? 'manca un numero' : 'mancano due numeri'}!`;
+}
+const setAuto = on => { S.auto = on && S.phase === 'play' && !S.over; if (!S.fake) nextAt = Date.now() + (S.drawn.length ? 1500 : 300); commit(); };
 setInterval(() => { if (!host || !S.auto || S.phase !== 'play' || $('dlg').open || Date.now() < nextAt) return; if ((window.speechSynthesis?.speaking || Date.now() < playing) && Date.now() < nextAt + 8000) return; draw(); }, 250);
 let winOpen = null;
 function winHTML(i, x, s) {
   const c = ['#ffc93c', '#fff8ee', '#e5118f', '#28a36f', '#ff7a45'];
   return `<h2>${PZ[i]}!</h2>` + x.w.map(y => `<p>${esc(nameOf(s, y.c))}, cartella ${y.c}${y.e ? `: ${eur(y.e)}` : ''}</p>`).slice(0, 6).join('') + Array.from({ length: 44 }, (_, j) => `<i style="left:${(j * 37) % 100}%;background:${c[j % 5]};animation-delay:-${(j * .53 % 3.6).toFixed(2)}s"></i>`).join('');
 }
-function openWin(R, i) { winOpen = i; $('win').innerHTML = winHTML(i, R.wins[i], S); $('win').hidden = false; tone([[523, 0, .25], [659, .15, .25], [784, .3, .25], [1047, .45, .8]]); winT = setTimeout(closeWin, 6500); }
-function closeWin() { clearTimeout(winT); const was = winOpen; winOpen = null; $('win').hidden = true; if (was != null && host && S.phase === 'end') finale(); }
+function openWin(i) { winOpen = i; $('win').innerHTML = winHTML(i, calc(S).wins[i], S); $('win').hidden = false; tone([[523, 0, .25], [659, .15, .25], [784, .3, .25], [1047, .45, .8]]); winT = setTimeout(closeWin, 6500); }
+function closeWin() { if (!winPend) clearTimeout(winT); winOpen = null; $('win').hidden = true; }
 function totals(s) { const t = {}; for (const x of calc(s).wins) for (const y of x.w) { const id = s.own[y.c]; t[id] = (t[id] || 0) + y.e; } return Object.entries(t).sort((a, b) => b[1] - a[1]); }
 const signed = (c, f) => (c > 0 ? '+' : c < 0 ? '\u2212' : '') + f(Math.abs(c));
 const totHTML = s => fic(s) ? `<ul class="tot">${Object.keys(s.players).filter(id => mineOf(s, id) || netOf(s, id)).sort((a, b) => netOf(s, b) - netOf(s, a)).map(id => `<li><span>${esc(s.players[id].name)}<small>${wonBy(s, id) ? `Vince ${eur(wonBy(s, id))}` : 'Nessun premio'}${s.pot.val ? `, conto della serata ${signed(Math.round(netOf(s, id) * s.pot.val / 100), euro)}` : ''}</small></span><span><i class="chip"></i>${fn(bal(s, id))}</span></li>`).join('')}</ul>` : `<ul class="tot">${totals(s).map(([id, e]) => `<li><span>${esc(s.players[id]?.name || 'Ospite')}</span><span>${potOf(s) || s.pot.man ? eur(e) : ''}</span></li>`).join('')}</ul>`;
@@ -2732,7 +2815,7 @@ function finale() {
   $('dlg').innerHTML = `<h2>Tombola finita</h2>${totHTML(S)}<div class="row"><button class="main" data-n="1">Rigioca con le stesse cartelle</button><button data-n="0">Nuova partita, cartelle nuove</button><button data-x>Guarda il tabellone</button></div>`;
   if (!$('dlg').open) $('dlg').showModal();
 }
-function again(keep) { S.phase = 'lobby'; S.round++; S.drawn = []; if (!keep) S.own = {}; shown = 0; $('dlg').close(); commit(); }
+function again(keep) { clearTimeout(finT); clearTimeout(fakeT); clearTimeout(winT); winPend = false; closeWin(); S.phase = 'lobby'; S.round++; clean(); if (!keep) S.own = {}; shown = 0; $('dlg').close(); commit(); }
 const pplHTML = () => Object.entries(S.players).map(([id, p]) => {
   const k = taken(S).filter(c => S.own[c] === id), a = [];
   if (fic(S)) a.push(eur(bal(S, id))); else if (k.length && S.pot.total == null && S.pot.price) a.push(eur(k.length * S.pot.price)); if (p.auto) a.push('segna in automatico'); a.push(k.length ? `cartelle ${k.join(', ')}` : 'sta scegliendo');
@@ -2755,15 +2838,17 @@ function drawHost() {
     $('cnt').textContent = `Cartelle prese: ${k.length} su 100`;
     $('grid').innerHTML = CARDS.map((_, i) => S.own[i + 1] ? `<span class="mine">${i + 1}<small>${esc(nameOf(S, i + 1))}</small></span>` : `<span>${i + 1}</span>`).join('');
     $('ppl').innerHTML = pplHTML(); const no = broke(); $('go').disabled = !k.length || !!no.length; $('go').textContent = no.length ? `Mancano fiche a ${no.map(id => S.players[id].name).join(', ')}` : 'Inizia la tombola'; drawPot();
+    $('kind').querySelectorAll('button').forEach(b => b.className = !!+b.dataset.w === S.drunk ? 'on' : ''); document.body.classList.toggle('drunk', S.drunk);
     $('voce').querySelectorAll('button').forEach(b => b.className = b.dataset.v === pref.v ? 'on' : ''); return;
   }
-  const n = S.drawn.at(-1), R = calc(S);
-  $('board').innerHTML = Array.from({ length: 90 }, (_, i) => `<b class="${i + 1 === n ? 'now' : S.drawn.includes(i + 1) ? 'on' : ''}">${i + 1}</b>`).join('');
-  if (shown !== S.drawn.length || !$('ballBox').children.length) $('ballBox').innerHTML = n ? `<div class="ball new">${n}</div>` : '<div class="ball idle">Si parte!</div>';
-  shown = S.drawn.length;
-  $('say').textContent = phrase(n, dia()); $('last').innerHTML = S.drawn.slice(-7, -1).reverse().map(x => `<b>${x}</b>`).join('');
+  const g = S.grp, F = S.fake, n = g.at(-1), R = calc(S), key = F ? 'f' + F.n + !!F.no : S.tn; document.body.classList.toggle('drunk', S.drunk);
+  $('board').innerHTML = Array.from({ length: 90 }, (_, i) => `<b class="${g.includes(i + 1) && !F ? 'now' : S.drawn.includes(i + 1) ? 'on' : ''}">${i + 1}</b>`).join('');
+  if (shown !== key || !$('ballBox').children.length) { $('ballBox').className = g.length > 1 && !F ? 'many' : ''; $('ballBox').innerHTML = F ? `<div class="ball ${F.no ? 'oops' : 'new'}">${F.n}</div>` : n ? g.map(x => `<div class="ball new">${x}</div>`).join('') : '<div class="ball idle">Si parte!</div>'; }
+  shown = key;
+  const near = suspense(S); $('sus').textContent = near; $('sus').hidden = !near;
+  $('say').textContent = F ? F.no || phrase(F.n, dia()) : g.length > 1 ? 'Tutti insieme!' : phrase(n, dia()); $('last').innerHTML = S.drawn.slice(0, F ? undefined : -g.length || undefined).slice(-6).reverse().map(x => `<b>${x}</b>`).join('');
   $('prz').innerHTML = przHTML(R, S);
-  $('draw').disabled = S.phase !== 'play'; $('auto').disabled = S.phase !== 'play'; $('rep').disabled = !n;
+  $('draw').disabled = S.phase !== 'play' || S.over || !!F; $('auto').disabled = S.phase !== 'play' || S.over; $('rep').disabled = !n;
   $('auto').textContent = S.auto ? 'Metti in pausa' : 'Estrazione automatica'; $('auto').className = S.auto ? 'on' : '';
   $('sec').value = S.sec; $('secO').textContent = S.sec + ' s'; $('voce2').value = pref.v;
   if ($('dlg').open && $('dlg').querySelector('.ppl')) $('dlg').querySelector('.ppl').innerHTML = pplHTML();
@@ -2774,6 +2859,7 @@ $('new').onclick = () => openHost();
 $('res').onclick = () => openHost(LS.get('banco'));
 const val = e => fic(S) ? Math.round(cents(e.target.value) / 50) * 50 : cents(e.target.value);
 $('cur').onclick = e => { const u = e.target.dataset.u; if (!u || u === S.pot.cur) return; Object.assign(S.pot, { cur: u, price: u === 'fic' ? 50 : 100, total: null, man: null }); potFields(); commit(); };
+$('kind').onclick = e => { const w = e.target.dataset.w; if (w) { S.drunk = w === '1'; commit(); } };
 $('stack').oninput = e => { S.pot.stack = val(e); commit(); };
 $('val').oninput = e => { S.pot.val = cents(e.target.value); commit(); };
 $('price').oninput = e => { S.pot.price = val(e); S.pot.man = null; S.pot.total = null; $('total').value = ''; commit(); };
@@ -2833,7 +2919,7 @@ $('dlg').addEventListener('change', async e => {
   } catch { toast('Questo non è un file di voci della tombola'); }
 });
 $('go').onclick = start; $('draw').onclick = draw; $('auto').onclick = () => setAuto(!S.auto);
-$('rep').onclick = () => sayNum(S.drawn.at(-1));
+$('rep').onclick = () => S.fake || sayNum(S.grp);
 $('sec').oninput = e => { S.sec = +e.target.value; $('secO').textContent = S.sec + ' s'; }; $('sec').onchange = commit;
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 $('who').onclick = () => { $('dlg').innerHTML = `<h2>Giocatori</h2><p class="soft">Codice ${code}. Chi conduce può estrarre anche dal suo telefono.</p><ul class="ppl">${pplHTML()}</ul><div class="row" style="margin-top:16px"><button class="main" data-x>Torna al gioco</button>${S.phase === 'end' ? '<button data-n="1">Nuova partita</button>' : '<button data-q>Interrompi la partita</button>'}</div>`; $('dlg').showModal(); };
@@ -2852,7 +2938,7 @@ const byHand = () => LS.get('mano2', true);
 const STY = [['finestra', 'Finestrella'], ['bucce', 'Bucce'], ['fagioli', 'Fagioli']], style = () => LS.get('stile', 'finestra');
 let old = new Set(), now = new Set();
 const hello = () => me.name && req({ op: 'hello', name: me.name, auto: !byHand() });
-const optHTML = () => `<div class="opt"><div class="seg"><button data-h="1" class="${byHand() ? 'on' : ''}">Segno io</button><button data-h="0" class="${byHand() ? '' : 'on'}">Automatico</button></div><div class="sty">${STY.map(([k, t], i) => `<button data-y="${k}" class="${style() === k ? 'on' : ''}"><span class="g ${k}"><span class="m" style="--r:${i * 40 - 30}deg">${[34, 7, 72][i]}</span></span>${t}</button>`).join('')}</div></div>`;
+const optHTML = () => `<div class="opt"><div class="seg"><button data-h="1" class="${byHand() ? 'on' : ''}">Segno io</button><button data-h="0" class="${byHand() ? '' : 'on'}">Automatico</button></div><p class="hint">${byHand() ? 'Quando fai un premio devi chiamarlo tu col pulsante, prima degli altri!' : 'Numeri e premi si segnano da soli.'}</p><div class="sty">${STY.map(([k, t], i) => `<button data-y="${k}" class="${style() === k ? 'on' : ''}"><span class="g ${k}"><span class="m" style="--r:${i * 40 - 30}deg">${[34, 7, 72][i]}</span></span>${t}</button>`).join('')}</div></div>`;
 const pile = c => { // qualche mezza fiche resta sempre in vista, il resto nei pezzi più grandi
   let n = Math.max(0, c / 100), o = ''; const h = Math.min(n * 2, n % 1 ? 3 : 2); n -= h / 2;
   for (const [v, k] of [[50, 'a'], [10, 'd'], [5, 'b'], [1, 'c']]) { const q = Math.floor(n / v); n -= q * v; if (q) o += `<span class="${k}">${'<i></i>'.repeat(Math.min(q, 8))}<em>${v}</em></span>`; }
@@ -2870,10 +2956,9 @@ function openPhone(c) {
     if (me.name && !S.players[me.id]) hello();
     for (const n in pend) { const w = S.own[n]; if (pend[n].op === 'drop' ? w !== me.id : w) { if (pend[n].op === 'take' && w !== me.id) toast(`La ${n} l'ha appena presa ${nameOf(S, n)}`); delete pend[n]; } }
     if (look && S.own[look] && S.own[look] !== me.id) look = 0;
-    const R = calc(S), k = R.wins.length;
-    if (!o || o.round !== S.round) sawWin = k; else if (k > sawWin) {
-      sawWin = k; const x = R.wins[k - 1], ours = x.w.some(y => S.own[y.c] === me.id);
-      setTimeout(() => { if (ours) { $('win').innerHTML = winHTML(k - 1, x, S); $('win').hidden = false; clearTimeout(winT); winT = setTimeout(() => $('win').hidden = true, 6500); navigator.vibrate?.([200, 100, 200, 100, 400]); } else toast(`${PZ[k - 1]} a ${names(S, x.w)}`); }, 2600);
+    const R = calc(S), k = R.wins.length, x = R.wins[k - 1], ours = !!x?.w.some(y => S.own[y.c] === me.id), was = !!o?.wins[k - 1]?.w.some(y => o.own[y.c] === me.id);
+    if (!o || o.round !== S.round) sawWin = k; else if (k > sawWin || (k && ours && !was)) {
+      sawWin = k; setTimeout(() => { if (ours) { $('win').innerHTML = winHTML(k - 1, x, S); $('win').hidden = false; clearTimeout(winT); winT = setTimeout(() => $('win').hidden = true, 6500); navigator.vibrate?.([200, 100, 200, 100, 400]); } else toast(`${PZ[k - 1]} a ${names(S, x.w)}`); }, x.q ? 0 : 2600);
     }
     if (o && S.phase === 'lobby') $('win').hidden = true;
     phone();
@@ -2904,18 +2989,20 @@ ${full ? '' : '<button data-a="caso">Prendine una a caso</button>'}
 <div class="hund">${CARDS.map((_, i) => { const n = i + 1, w = S.own[n]; return `<button data-n="${n}" class="${w === me.id || n === look ? 'mine' : w ? 't' : ''} ${pend[n] ? 'wait' : ''}" ${w || full ? 'disabled style="opacity:1"' : ''}>${n}</button>`; }).join('')}</div>
 ${look && !full ? `<div id="prev" class="card">${cardHTML(look).replace('class="card"', '')}<div class="row"><button class="no" data-a="no">Guardane un'altra</button><button class="main" data-t="${look}">Prendi la ${look}</button></div></div>` : ''}`;
   } else {
-    const n = S.drawn.at(-1), R = calc(S), rows = {}; let best = 9;
+    const F = S.fake, g = F ? [F.n] : S.grp, n = g.at(-1), R = calc(S), rows = {}, p = cur(S); let best = 9;
     R.wins.forEach((x, i) => x.w.forEach(y => { (rows[y.c] ??= new Set()); if (i < 4) rows[y.c].add(y.r); else [0, 1, 2].forEach(r => rows[y.c].add(r)); }));
     for (const c of my) best = Math.min(best, R.pi < 4 ? R.pi + 2 - Math.max(...R.hit[c]) : 15 - R.hit[c].reduce((a, b) => a + b) || 9);
-    h = `<div id="now"><span class="big">${n || ''}</span><div><p>${n ? esc(phrase(n, S.voce) || 'Ultimo numero') : 'Si parte!'}</p><div class="last">${S.drawn.slice(-6, -1).reverse().map(x => `<b>${x}</b>`).join('')}</div></div></div>
+    h = `<div id="now"><div class="bigs k${g.length}">${(g.length ? g : ['']).map(x => `<span class="big ${F?.no ? 'oops' : ''}">${x}</span>`).join('')}</div><div><p>${F?.no ? esc(F.no) : g.length > 1 ? 'Tutti insieme!' : n ? esc(phrase(n, S.voce) || 'Ultimo numero') : 'Si parte!'}</p><div class="last">${S.drawn.slice(0, F ? undefined : -g.length || undefined).slice(-5).reverse().map(x => `<b>${x}</b>`).join('')}</div></div></div>
 ${S.cond === me.id && S.phase === 'play' ? `<div id="cmd"><button class="main" data-a="draw">Estrai</button><button data-a="auto">${S.auto ? 'Pausa' : 'Automatica'}</button></div>` : ''}
 ${S.phase === 'end' ? `<div><h2 style="margin-bottom:8px">Tombola finita</h2>${totHTML(S)}</div>` : ''}
 ${!my.length ? '<p>Questa partita è già cominciata. Potrai prendere le cartelle alla prossima.</p>' : S.phase === 'play' && !byHand() && best === 1 ? `<p style="font-weight:600;color:var(--gold)">Ti manca un numero per ${['l\'ambo', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.pi]}!</p>` : ''}
+<div class="rx">${RX.map((x, i) => `<button data-x="${i}">${x[0]}</button>`).join('')}</div>
 ${my.map(c => cardHTML(c, { play: 1, win: rows[c] })).join('')}
 ${purse()}
 ${my.length ? optHTML() : ''}
 <ul class="prz">${przHTML(R, S)}</ul>
-${n ? `<div><h2>Usciti finora: ${S.drawn.length}</h2><p class="out">${[...S.drawn].sort((a, b) => a - b).join('  ')}</p></div>` : ''}`;
+${S.drawn.length ? `<div><h2>Usciti finora: ${S.drawn.length}</h2><p class="out">${[...S.drawn].sort((a, b) => a - b).join('  ')}</p></div>` : ''}
+${my.length && byHand() && S.phase === 'play' && p < 6 ? `<button id="call" class="main" data-a="call" ${n && !F && !S.wins[p]?.w.some(y => S.own[y.c] === me.id) ? '' : 'disabled'}>${PZ[p]}!</button>` : ''}`;
   }
   old = now; if (h === last) return; last = h; P.innerHTML = h; if (edit || !me.name) $('nome').focus();
 }
@@ -2926,10 +3013,12 @@ $('phone').onclick = e => {
   else if (d.y) { LS.set('stile', d.y); phone(); }
   else if (d.n) { look = +d.n; phone(); } else if (d.t) ask('take', +d.t); else if (d.d) pend[d.d] || ask('drop', +d.d);
   else if (d.m && S.phase === 'play' && byHand()) {
-    const [c, n] = d.m.split(',').map(Number); if (!S.own[c]) return; if (!S.drawn.includes(n)) return toast(`Il ${n} non è ancora uscito`);
+    const [c, n] = d.m.split(',').map(Number); if (!S.own[c]) return; if (!S.drawn.includes(n)) return toast(S.fake?.n === n ? `Aspetta, sul ${n} ci sta ripensando` : `Il ${n} non è ancora uscito`);
     const a = marks[c] ??= []; a.includes(n) ? a.splice(a.indexOf(n), 1) : a.push(n); LS.set('segni', { code, r: S.round, marks }); phone();
   } else if (d.a === 'nome') { edit = true; phone(); } else if (d.a === 'no') { look = 0; phone(); }
   else if (d.a === 'caso') { const f = CARDS.map((_, i) => i + 1).filter(n => !S.own[n] && !pend[n]); if (f.length) { look = f[Math.random() * f.length | 0]; phone(); } else toast('Le cartelle sono finite'); }
+  else if (d.a === 'call') { b.disabled = true; setTimeout(() => { b.disabled = false; last = ''; phone(); }, 2600); req({ op: 'call' }); }
+  else if (d.x) { document.querySelectorAll('.rx button').forEach(z => z.disabled = true); setTimeout(() => { last = ''; phone(); }, 1600); req({ op: 'rx', n: +d.x }); }
   else if (d.a === 'go') req({ op: 'go' }); else if (d.a === 'draw') { b.disabled = true; setTimeout(() => b.disabled = false, 1300); req({ op: 'draw' }); } else if (d.a === 'auto') req({ op: 'auto', on: !S.auto });
 };
 const markLoad = setInterval(() => { if (!S || host) return; clearInterval(markLoad); const m = LS.get('segni', null); if (m && m.code === code && m.r === S.round) { marks = { ...m.marks, ...marks }; phone(); } }, 300);
@@ -2946,7 +3035,7 @@ let rnd = 0; setInterval(() => { if (S && !host && S.round !== rnd) { if (rnd) {
 $('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (c.length >= 4) openPhone(c); else toast('Scrivi il codice che vedi sul tabellone'); };
 const t = new URLSearchParams(location.search).get('t');
 if (t) openPhone(t); else { show('home'); const b = LS.get('banco', null); if (b && Date.now() - b.at < 432e5) { $('res').hidden = false; $('res').textContent = `Riprendi la tombola ${b.code}`; } }
-if (window.TEST) window.T = { get clips() { return clips; }, bal, netOf, calc, split, CARDS, NAP, ROM, napNum, spoken, get S() { return S; } };
+if (window.TEST) window.T = { suspense, cur, qual, get clips() { return clips; }, bal, netOf, calc, split, CARDS, NAP, ROM, napNum, spoken, get S() { return S; } };
 }
 </script>
 </body></html>
