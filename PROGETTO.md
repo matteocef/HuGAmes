@@ -8,7 +8,7 @@ Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabello
 
 - Repo: `matteocef/HuGAmes`, pubblicato con GitHub Pages da `main`, cartella `/ (root)`
 - Sito: https://matteocef.github.io/HuGAmes/ (attenzione alle maiuscole)
-- Il vecchio repo `GuuuDaaaa` tiene online burraco e tabellone per chi ha i link già condivisi. Le modifiche nuove si fanno qui.
+- Il vecchio repo `GuuuDaaaa` tiene ancora online burraco e tabellone. Il suo burraco mostra un avviso di trasloco e dalle 23 del 26 dicembre 2026 porta da solo a quello di HuGAmes. Le modifiche nuove si fanno qui.
 - Non copiati qui: la variante "BL" del burraco (test riservato con codice) e Prisma Lab.
 
 ## Cartelle
@@ -41,6 +41,7 @@ Lo script ricompone `index.html` e aggiorna le impronte degli script nella regol
 - **Suspense:** da quando si gioca la tombola, avviso a chi mancano uno o due numeri.
 - **Reazioni dal telefono:** fischia, applaudi, "Mescola!", "Nooo!".
 - **Tombolata ubriaca:** numeri annunciati e ritirati, letti al contrario o già usciti (non valgono mai), gruppi di 3 o 4 numeri.
+- **Destra o sinistra:** parte in automatico, legge solo il numero e dopo 3 secondi dice la direzione: pari a destra, dispari a sinistra. Si gioca con o senza cartelle, almeno 7 secondi tra un numero e l'altro.
 
 ### Regole decise
 
@@ -54,7 +55,7 @@ Lo script ricompone `index.html` e aggiorna le impronte degli script nella regol
 - **Il tabellone comanda.** Tiene lo stato `S`, decide tutto e lo pubblica intero a ogni cambio e ogni 15 secondi. I telefoni mandano solo richieste.
 - **Rete:** tre server MQTT pubblici in parallelo (EMQX, HiveMQ, Eclipse), ne basta uno. Messaggi cifrati AES-GCM. Chiave e nome della stanza si ricavano dal codice di 7 caratteri con PBKDF2 (300.000 giri). Argomenti: `tombola-natale-v2/<stanza>/s` per lo stato, `/r` per le richieste.
 - **Richieste:** `hello`, `take`, `drop`, `call`, `rx`; solo per chi conduce `go`, `draw`, `auto`.
-- **Campi principali di `S`:** `phase` (`lobby`, `play`, `end`), `players`, `own` (cartella e proprietario), `drawn`, `grp` (ultimi numeri usciti), `tn` (estrazione), `wins`, `fake` (numero ritirato), `pot` (premi e fiche), `acc` (saldi), `cond` (chi conduce), `drunk`.
+- **Campi principali di `S`:** `phase` (`lobby`, `play`, `end`), `players`, `own` (cartella e proprietario), `drawn`, `grp` (ultimi numeri usciti), `tn` (estrazione), `wins`, `fake` (numero ritirato), `pot` (premi e fiche), `acc` (saldi), `cond` (chi conduce), `drunk`, `lr` e `dir` (destra o sinistra).
 - **Importi:** interi, 100 = 1 fiche o 1 euro.
 - **Memoria locale:** `localStorage` con prefisso `tombola-`, voci in IndexedDB `tombola-voci`. Il tabellone si riprende entro 12 ore dallo stesso browser.
 
@@ -70,7 +71,7 @@ Prima di caricare la pagina si possono impostare `window.BROKERS = ['ws://localh
 
 Fatta in Chrome, con server MQTT locale e telefoni simulati. Esito positivo per:
 
-- presa contemporanea della stessa cartella, partite intere normali e ubriache, codice scritto a mano
+- presa contemporanea della stessa cartella, partite intere normali e ubriache, destra o sinistra con e senza cartelle, codice scritto a mano
 - 3.000 divisioni di premi a caso: la somma torna sempre
 - 100 giocatori con 99 cartelle e 37 numeri estratti: tabellone e telefono sempre allineati
 - ricarica di telefono e tabellone, registrazione, esportazione e caricamento delle voci
@@ -96,6 +97,10 @@ Fatta in Chrome, con server MQTT locale e telefoni simulati. Esito positivo per:
 - **Frase misteriosa:** i messaggi non sono cifrati. Non contengono dati personali, ma chi ascolta i server può vedere la frase.
 - Sui server pubblici può restare l'ultimo stato cifrato della partita, con i nomi scelti dai giocatori. Meglio usare nomi o soprannomi, non dati personali.
 - Le voci registrate restano nel browser finché non si esporta il file.
+
+## Burraco: cosa è cambiato il 26 dicembre
+
+Tempo per turno fisso a 60 secondi, menu speciale con 7 tocchi sul logo o sul codice stanza, colore del tavolo a scelta (resta su quel dispositivo).
 
 ## Metterlo su un altro sito
 
