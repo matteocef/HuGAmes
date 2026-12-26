@@ -6,5 +6,7 @@ Giochi da fare insieme, nel browser, senza installare niente.
 - `burraco/`: burraco online tra amici, con stanza e link d'invito
 - `tabellone/`: frase misteriosa sul computer, telefono come telecomando
 
+Per i dettagli tecnici: `PROGETTO.md`.
+
 Ogni cartella è un gioco a sé: basta aprire il suo `index.html` pubblicato con GitHub Pages.
 Tabellone e telefoni si parlano attraverso server MQTT pubblici, con i dati cifrati dal codice della stanza.
