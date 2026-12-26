@@ -16,11 +16,18 @@ Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabello
 | Percorso | Contenuto |
 | --- | --- |
 | `index.html` | Pagina iniziale con i tre giochi |
-| `tombola/index.html` | Tombola, tutto in un file: font, stile, librerie e codice |
+| `tombola/index.html` | Tombola pubblicata, tutto in un file. **Generata: non modificarla a mano** |
+| `tombola/src/` | Sorgenti della tombola: `app.js`, `style.css`, `body.html`, `cards.txt`, librerie e `build.py` |
 | `burraco/` | Burraco online: `engine.js` regole, `app.js` interfaccia e rete, `style.css` |
 | `tabellone/index.html` | Frase misteriosa: computer come tabellone, telefono come telecomando |
 
-Non c'è nessuna compilazione. Nella tombola il codice del gioco è l'ultimo `<script>`; i due precedenti sono librerie incluse (mqtt.js 5.10.1 e qrcode-generator 1.4.4, licenza MIT).
+Per modificare la tombola si cambiano i file in `tombola/src/` e si rilancia:
+
+```
+python3 tombola/src/build.py
+```
+
+Lo script ricompone `index.html` e aggiorna le impronte degli script nella regola di sicurezza (CSP). Con una modifica a mano in `index.html` il browser blocca il gioco. Librerie incluse: mqtt.js 5.10.4 e qrcode-generator 1.4.4, licenza MIT. Burraco e tabellone non hanno questo passaggio.
 
 ## Tombola: cosa fa
 
@@ -45,7 +52,7 @@ Non c'è nessuna compilazione. Nella tombola il codice del gioco è l'ultimo `<s
 ## Tombola: come funziona dentro
 
 - **Il tabellone comanda.** Tiene lo stato `S`, decide tutto e lo pubblica intero a ogni cambio e ogni 15 secondi. I telefoni mandano solo richieste.
-- **Rete:** tre server MQTT pubblici in parallelo (EMQX, HiveMQ, Eclipse), ne basta uno. Messaggi cifrati AES-GCM con una chiave ricavata dal codice della stanza. Argomenti: `tombola-natale-v1/<hash>/s` per lo stato, `/r` per le richieste.
+- **Rete:** tre server MQTT pubblici in parallelo (EMQX, HiveMQ, Eclipse), ne basta uno. Messaggi cifrati AES-GCM. Chiave e nome della stanza si ricavano dal codice di 7 caratteri con PBKDF2 (300.000 giri). Argomenti: `tombola-natale-v2/<stanza>/s` per lo stato, `/r` per le richieste.
 - **Richieste:** `hello`, `take`, `drop`, `call`, `rx`; solo per chi conduce `go`, `draw`, `auto`.
 - **Campi principali di `S`:** `phase` (`lobby`, `play`, `end`), `players`, `own` (cartella e proprietario), `drawn`, `grp` (ultimi numeri usciti), `tn` (estrazione), `wins`, `fake` (numero ritirato), `pot` (premi e fiche), `acc` (saldi), `cond` (chi conduce), `drunk`.
 - **Importi:** interi, 100 = 1 fiche o 1 euro.
@@ -53,24 +60,59 @@ Non c'è nessuna compilazione. Nella tombola il codice del gioco è l'ultimo `<s
 
 ### Cambiare aspetto
 
-I colori stanno nelle variabili CSS in cima a `tombola/index.html`: `--bg`, `--deep`, `--night`, `--soft`, `--gold`, `--paper`, `--plum`. Restano scritti a parte: palla dei numeri (`.ball`), caselle (`.g`), segnalini (`.finestra`, `.bucce`, `.fagioli`), ghirlanda (`#fir`). Smorfia in `NAP` e `ROM`, battute in `OOPS`.
+I colori stanno nelle variabili CSS in cima a `tombola/src/style.css`: `--bg`, `--deep`, `--night`, `--soft`, `--gold`, `--paper`, `--plum`. Restano scritti a parte: palla dei numeri (`.ball`), caselle (`.g`), segnalini (`.finestra`, `.bucce`, `.fagioli`), ghirlanda (`#fir`). Smorfia in `NAP` e `ROM`, battute in `OOPS`, dentro `app.js`.
 
 ### Provarlo
 
 Prima di caricare la pagina si possono impostare `window.BROKERS = ['ws://localhost:PORTA']` per usare un server MQTT locale e `window.TEST = 1` per avere `window.T` con stato e funzioni.
 
-Verificato con telefoni simulati: presa della stessa cartella, partite intere normali e ubriache, somma dei saldi a zero, ricarica di telefono e tabellone, registrazione ed esportazione delle voci.
+## Verifica del 26 dicembre 2026
 
-**Ancora da verificare:** collegamento su telefoni veri, resa della voce, uso su TV e Fire Stick, partite con molte persone.
+Fatta in Chrome, con server MQTT locale e telefoni simulati. Esito positivo per:
+
+- presa contemporanea della stessa cartella, partite intere normali e ubriache, codice scritto a mano
+- 3.000 divisioni di premi a caso: la somma torna sempre
+- 100 giocatori con 99 cartelle e 37 numeri estratti: tabellone e telefono sempre allineati
+- ricarica di telefono e tabellone, registrazione, esportazione e caricamento delle voci
+- burraco: due giocatori si siedono e ricevono le carte
+- richieste e stati falsificati, nomi con codice HTML, script iniettati: nessuno viene eseguito
+
+**Non ancora verificato:** collegamento attraverso i server pubblici con telefoni veri, Safari su iPhone, resa della voce, TV e Fire Stick.
+
+## Sicurezza
+
+### Corretto nella tombola
+
+- Codice stanza da 5 a 7 caratteri e calcolo lento per ricavarne la chiave: prima chi ascoltava i server pubblici poteva indovinarlo in poco tempo.
+- Gli identificativi dei giocatori accettano solo 12 lettere o cifre: prima si poteva infilare codice nella pagina.
+- Il telefono ricostruisce campo per campo lo stato ricevuto e scarta quello non valido.
+- La stessa richiesta, che arriva da tre server, viene eseguita una volta sola.
+- CSP: partono solo gli script del gioco e ci si collega solo ai server previsti. Una CSP c'è anche nel burraco.
+
+### Cosa resta
+
+- **Chi ha il codice è considerato un amico.** Un ospite esperto può fingersi un altro giocatore, disturbare la partita o mandare stati falsi. Per premi veri serve un server che faccia da arbitro.
+- **Burraco:** ogni telefono riceve tutte le carte, quindi un esperto potrebbe leggere quelle degli altri. Il codice ha 6 caratteri senza calcolo lento: non è stato cambiato per restare compatibile con i link di GuuuDaaaa.
+- **Frase misteriosa:** i messaggi non sono cifrati. Non contengono dati personali, ma chi ascolta i server può vedere la frase.
+- Sui server pubblici può restare l'ultimo stato cifrato della partita, con i nomi scelti dai giocatori. Meglio usare nomi o soprannomi, non dati personali.
+- Le voci registrate restano nel browser finché non si esporta il file.
 
 ## Metterlo su un altro sito
 
-Si copiano le cartelle così come sono: QR e link si adattano all'indirizzo. Serve **HTTPS**, senza il quale cifratura e microfono non funzionano. La tombola pesa circa 520 KB, circa 190 KB se il server comprime. Dopo il caricamento la partita non passa dal sito ma dai server MQTT.
+Si copiano le cartelle così come sono: QR e link si adattano all'indirizzo. Serve **HTTPS**, senza il quale cifratura e microfono non funzionano. La tombola pesa circa 520 KB, circa 190 KB se il server comprime: 100 aperture sono una cinquantina di MB. Un hosting condiviso basta per le pagine, ma non per il server MQTT. Dopo il caricamento la partita non passa dal sito ma dai server MQTT.
+
+## Server proprio (non ancora fatto)
+
+Serve solo un broker MQTT (Mosquitto) raggiungibile in WebSocket sicuro (`wss://`). Le pagine restano dove sono.
+
+- **A casa, per amici:** Raspberry Pi o mini PC con Mosquitto e Cloudflare Tunnel, senza aprire porte sul router. Serve un dominio gestito da Cloudflare, meglio uno a parte per non toccare sito ed email.
+- **Per eventi e marchi:** un piccolo VPS, indicativamente 4-5 euro al mese, con accesso protetto e limiti per utente.
+- **Nel gioco:** aggiungere l'indirizzo in testa a `BROKERS` in `tombola/src/app.js` e rilanciare `build.py`, che aggiorna anche la CSP. Per il burraco vanno aggiornati `BROKERS` in `app.js` e la CSP in `index.html`. I server pubblici possono restare di riserva.
 
 ## Limiti
 
 - I server MQTT pubblici sono gratuiti e senza garanzie: vanno bene tra amici, non per un evento pubblico.
-- Chi conosce il codice della stanza può entrare. Non è un gioco a prova di imbroglio.
+- Se il piatto è piccolo e un premio da mezza fiche finisce in pareggio, i vincitori prendono zero e la mezza fiche passa alla tombola. Con cartelle più care non succede.
 - Il tabellone deve restare aperto e in primo piano.
 
 ## Prossimi passi possibili
@@ -78,5 +120,5 @@ Si copiano le cartelle così come sono: QR e link si adattano all'indirizzo. Ser
 1. Prova con telefoni veri e TV
 2. Confronto con la versione fatta da Claude Code (caricarla in un ramo `code`, senza toccare `main`)
 3. File di tema per i marchi: nome, logo, colori, segnalino, smorfia, premi
-4. Server MQTT dedicato per gli eventi
+4. Server MQTT proprio: a casa per gli amici, VPS per gli eventi
 5. Cartelle da stampare, classifica della serata

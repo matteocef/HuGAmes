@@ -9,4 +9,4 @@ Giochi da fare insieme, nel browser, senza installare niente.
 Per i dettagli tecnici: `PROGETTO.md`.
 
 Ogni cartella è un gioco a sé: basta aprire il suo `index.html` pubblicato con GitHub Pages.
-Tabellone e telefoni si parlano attraverso server MQTT pubblici, con i dati cifrati dal codice della stanza.
+Tabellone e telefoni si parlano attraverso server MQTT pubblici, con i dati di tombola e burraco cifrati dal codice della stanza.
