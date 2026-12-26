@@ -112,6 +112,14 @@ dialog .ppl li{background:var(--bg)}
 dialog button{background:var(--bg)}dialog .main{background:var(--gold)}
 .tot{list-style:none;padding:0;margin:0 0 18px}
 .tot li{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:600;padding:9px 0;border-bottom:1px solid #ffffff2e}
+.say{background:var(--paper);color:var(--plum);border-radius:16px;text-align:center;padding:18px 12px;margin-bottom:12px}
+.say b{display:block;font:400 64px/1 'Alfa Slab One',serif}.say p{font:400 24px/1.15 'Alfa Slab One',serif;margin:8px 0}.say small{font-size:14px;font-weight:600}
+.say.live{background:var(--gold)}
+.btn{display:inline-flex;align-items:center;background:var(--bg);border-radius:12px;min-height:46px;padding:8px 14px;font-weight:600;cursor:pointer;position:relative;overflow:hidden}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.btn:focus-within{outline:3px solid var(--gold)}
+dialog .seg{background:var(--night)}dialog .seg button{background:none}dialog .seg .on{background:var(--gold)}
+#voce button{font-size:14px;padding:4px 2px}
 /* telefono */
 #phone{max-width:560px;margin:auto;padding-top:78px;display:grid;gap:18px}
 #phone h1{font-size:34px}#phone h2{font-size:21px}
@@ -145,7 +153,7 @@ dialog button{background:var(--bg)}dialog .main{background:var(--gold)}
 .pile span{display:flex;flex-direction:column;align-items:center;width:34px}
 .pile i{width:34px;height:12px;margin-top:-5px;border-radius:50%/50%;border:2px dashed #fff;background:var(--c);box-shadow:0 3px 0 -0.5px color-mix(in srgb,var(--c),#000 35%)}
 .pile em{font:600 13px/1 Rubik,sans-serif;margin-top:8px}
-.pile .a{--c:#1b1220}.pile .b{--c:#e5118f}.pile .c{--c:#e08a00}.pile .d{--c:#3d74c9}
+.pile .a{--c:#1b1220}.pile .b{--c:#e5118f}.pile .c{--c:#e08a00}.pile .d{--c:#3d74c9}.pile .h{--c:#fff8ee}.pile .h i{border-color:#e5118f}
 .chip{display:inline-block;width:20px;height:20px;border-radius:50%;border:3px dashed #fff;background:#e5118f;vertical-align:-4px;margin-right:7px}
 .tot small{display:block;font:500 14px/1.3 Rubik,sans-serif;color:var(--soft)}
 .out{font-weight:600;word-spacing:.45em;margin-top:6px;color:var(--soft)}
@@ -171,6 +179,7 @@ dialog button{background:var(--bg)}dialog .main{background:var(--gold)}
 <button id="new" class="main">Apri il tabellone</button>
 <button id="res" hidden></button>
 <form id="join"><input id="code" placeholder="Codice della tombola" aria-label="Codice della tombola" maxlength="5" autocomplete="off" autocapitalize="characters"><button>Entra</button></form>
+<button id="recH">Registra la tua voce per i numeri</button>
 </main>
 <main id="lobby" hidden>
 <section><h1>Tombola di Natale</h1><div id="qr"></div><p>Inquadra il codice col telefono e scegli le tue cartelle: da una a quattro a testa.</p></section>
@@ -180,15 +189,15 @@ dialog button{background:var(--bg)}dialog .main{background:var(--gold)}
 <div class="two"><label>Costo di una cartella<input id="price" inputmode="decimal"></label><label data-cur="eur">Oppure totale in palio<input id="total" inputmode="decimal"></label><label data-cur="fic">Fiche a testa<input id="stack" inputmode="numeric"></label><label data-cur="fic" class="wide">Quanto vale una fiche, in euro (facoltativo)<input id="val" inputmode="decimal" placeholder="Niente soldi, solo gioco"></label></div>
 <div class="seg" id="mode"><button data-m="cresc">Crescenti</button><button data-m="pari">Parti uguali</button></div>
 <div class="pz" id="pz"></div><p id="diff" role="status"></p>
-<h2>Voce</h2><div class="seg" id="voce"><button data-v="nap">Napoletano</button><button data-v="rom">Romano</button><button data-v="ita">Solo numeri</button></div>
-<div class="row"><select id="vox" aria-label="Voce del computer" style="flex:1"></select><button id="try">Prova</button></div>
+<h2>Voce</h2><div class="seg" id="voce"><button data-v="nap">Napoletano</button><button data-v="rom">Romano</button><button data-v="ita">Solo numeri</button><button data-v="reg">Registrata</button></div>
+<div class="row"><select id="vox" aria-label="Voce del computer" style="flex:1"></select><button id="try">Prova</button></div><button id="recB" style="width:100%;margin-top:10px">Registra le voci</button>
 <button id="go" class="main">Inizia la tombola</button></section>
 </main>
 <main id="tab" hidden><div id="play">
 <div id="board"></div>
 <div id="side"><div id="ballBox"></div><p id="say" role="status"></p><div id="last" class="last"></div><ul id="prz" class="prz"></ul></div>
 <div id="bar"><button id="draw" class="main">Estrai</button><button id="auto"></button><label>ogni <output id="secO"></output><input type="range" id="sec" min="4" max="20" aria-label="Secondi tra un numero e l'altro" style="width:130px"></label>
-<select id="voce2" aria-label="Voce"><option value="nap">Napoletano</option><option value="rom">Romano</option><option value="ita">Solo numeri</option><option value="off">Senza voce</option></select>
+<select id="voce2" aria-label="Voce"><option value="nap">Napoletano</option><option value="rom">Romano</option><option value="ita">Solo numeri</option><option value="reg">Registrata</option><option value="off">Senza voce</option></select>
 <button id="rep">Ripeti</button><span class="end row"><button id="who">Giocatori</button><button id="full">Schermo intero</button></span></div>
 </div></main>
 <main id="phone" hidden></main>
@@ -2515,7 +2524,8 @@ const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rid = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => ABC[x % ABC.length]).join('');
 const euro = c => (c / 100).toLocaleString('it-IT', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
 const fic = s => s?.pot.cur === 'fic';
-const eur = c => fic(S) ? (c / 100).toLocaleString('it-IT') + ' fiche' : euro(c); // 1 fiche = 100, come 1 euro
+const eur = c => fic(S) ? fn(c) + ' fiche' : euro(c); // 1 fiche = 100, come 1 euro; il pezzo più piccolo è mezza fiche
+const fn = c => (c / 100).toLocaleString('it-IT');
 const cents = s => { const n = parseFloat(String(s).replace(/\s|€/g, '').replace(',', '.')); return n > 0 ? Math.min(Math.round(n * 100), 1e8) : 0; };
 const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
@@ -2539,7 +2549,7 @@ const W = { cresc: [7, 11, 15, 20, 32, 15], pari: [1, 1, 1, 1, 1, 1] };
 const taken = s => Object.keys(s.own).map(Number);
 const potOf = s => (fic(s) ? null : s.pot.total) ?? s.pot.price * taken(s).length;
 function split(T, w, chips) { // monete da 50 centesimi (da 10 se il totale è piccolo); gli spiccioli vanno alla tombola
-  const st = chips ? 100 : T >= 3000 && T % 100 === 0 ? 100 : T >= 600 ? 50 : 10, U = Math.floor(T / st), sum = w.reduce((a, b) => a + b);
+  const st = chips ? 50 : T >= 3000 && T % 100 === 0 ? 100 : T >= 600 ? 50 : 10, U = Math.floor(T / st), sum = w.reduce((a, b) => a + b);
   const q = w.map(x => x * U / sum), r = q.map(Math.floor);
   let left = U - r.reduce((a, b) => a + b);
   const ord = q.map((x, i) => [x - r[i], i === 4 ? 1 : 0, i]).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2]);
@@ -2563,7 +2573,7 @@ function calc(s) {
   });
   const done = pi > 5 || s.drawn.length === 90 || (pi === 5 && cs.length <= wins[4].w.length);
   const pr = prizes(s).slice(); if (done && pi === 5) { pr[4] += pr[5]; pr[5] = 0; } // tombolino di nessuno: va alla tombola
-  const u = fic(s) ? 100 : 1;
+  const u = fic(s) ? 50 : 1;
   wins.forEach((x, i) => {
     const k = x.w.length, b = Math.floor(pr[i] / u / k) * u; let m = pr[i] - b * k;
     const to = i < 4 ? 4 : i === 4 && !(done && pi === 5) ? 5 : -1; // la fiche che non si può dividere passa alla tombola (o al tombolino)
@@ -2625,7 +2635,31 @@ const say = (parts, cb) => {
   y.cancel(); const vo = voices.find(v => v.voiceURI === pref.uri) || voices[0];
   parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'it-IT'; if (vo) u.voice = vo; u.rate = .9; if (cb && i === parts.length - 1) u.onend = cb; y.speak(u); });
 };
-const sayNum = (n, then = []) => say([pref.v === 'nap' ? napNum(n) : String(n), ...(phrase(n, pref.v) ? [spoken(phrase(n, pref.v))] : []), ...then]);
+// ---------- voci registrate: 1-90 i numeri, 91-96 i premi; restano nel browser e si esportano in un file ----------
+let clips = {}, clipD = 'nap', playing = 0, src;
+const idb = f => new Promise((ok, no) => { const q = indexedDB.open('tombola-voci', 1); q.onupgradeneeded = () => q.result.createObjectStore('v'); q.onerror = () => no(q.error); q.onsuccess = () => { const t = q.result.transaction('v', 'readwrite'), g = f(t.objectStore('v')); t.oncomplete = () => { q.result.close(); ok(g?.result); }; t.onerror = () => no(t.error); }; });
+const putClips = () => idb(o => o.put({ clips, d: clipD }, 'voci')).catch(() => toast('Questo browser non riesce a conservare le voci: scarica il file'));
+const loadClips = idb(o => o.get('voci')).then(x => { if (x?.clips) { clips = x.clips; clipD = x.d; } }).catch(() => {}).then(() => host && drawHost());
+const nClips = () => Object.keys(clips).length;
+const b64 = async b => { const u = new Uint8Array(await b.arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
+const unb = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer;
+async function play(k) { // toglie il silenzio ai bordi e pareggia il volume
+  ac ??= new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+  const a = await ac.decodeAudioData(unb(clips[k])), d = a.getChannelData(0), R = a.sampleRate; let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x));
+  if (pk < .005) throw 0; let i = 0, j = d.length - 1; while (Math.abs(d[i]) < pk * .06) i++; while (Math.abs(d[j]) < pk * .04) j--;
+  const from = Math.max(0, i / R - .08), len = Math.min(a.duration, j / R + .15) - from, g = ac.createGain(); g.gain.value = Math.min(8, .9 / pk);
+  try { src?.stop(); } catch {} src = ac.createBufferSource(); src.buffer = a; src.connect(g).connect(ac.destination); src.start(0, from, len); playing = Date.now() + len * 1000;
+  await new Promise(ok => src.onended = ok);
+}
+const sayNum = async (n, then = [], pz) => {
+  if (pref.v !== 'reg' || !clips[n]) return sayTTS(n, then);
+  try { window.speechSynthesis?.cancel(); await play(n); } catch { return sayTTS(n, then); }
+  if (!then.length || S?.drawn.at(-1) !== n) return;
+  if (pz != null && clips[91 + pz]) { try { await play(91 + pz); return say([then[1]]); } catch {} }
+  say([then.join(' ')]);
+};
+const dia = () => pref.v === 'reg' ? clipD : pref.v;
+const sayTTS = (n, then = []) => say([dia() === 'nap' ? napNum(n) : String(n), ...(phrase(n, dia()) ? [spoken(phrase(n, dia()))] : []), ...then]);
 function loadVoices() {
   voices = (window.speechSynthesis?.getVoices() || []).filter(v => /^it/i.test(v.lang));
   $('vox').innerHTML = voices.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('') || '<option>Nessuna voce italiana su questo dispositivo</option>';
@@ -2635,8 +2669,8 @@ function tone(seq) {
   if (!ac || pref.v === 'off') return; const t0 = ac.currentTime;
   for (const [f, t, d] of seq) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + t); g.gain.linearRampToValueAtTime(.16, t0 + t + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + t + d); o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + d); }
 }
-const fresh = () => ({ v: 1, phase: 'lobby', round: 1, players: {}, own: {}, drawn: [], acc: {}, pot: { cur: 'fic', price: 500, stack: 10000, val: 0, total: null, mode: 'cresc', man: null }, auto: false, sec: 8, voce: pref.v, cond: '' });
-function commit() { S.v++; S.voce = pref.v; LS.set('banco', { code, S, at: Date.now() }); send('s', S, true); drawHost(); }
+const fresh = () => ({ v: 1, phase: 'lobby', round: 1, players: {}, own: {}, drawn: [], acc: {}, pot: { cur: 'fic', price: 50, stack: 1000, val: 0, total: null, mode: 'cresc', man: null }, auto: false, sec: 8, voce: 'nap', cond: '' });
+function commit() { S.v++; S.voce = dia(); LS.set('banco', { code, S, at: Date.now() }); send('s', S, true); drawHost(); }
 function openHost(saved) {
   host = true; code = saved ? saved.code : rid(5); S = saved ? { ...fresh(), ...saved.S } : fresh(); S.pot = { ...fresh().pot, ...S.pot }; S.auto = false;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
@@ -2678,11 +2712,11 @@ function draw() {
   if (R.done) { if (fic(S)) for (const id of Object.keys(S.players)) S.acc[id] = { x: acc(S, id).x, net: netOf(S, id) }; S.phase = 'end'; S.auto = false; }
   nextAt = Date.now() + S.sec * 1000 + (w ? 7000 : 0);
   commit(); tone([[520, 0, .12], [660, .1, .12], [880, .2, .3]]);
-  if (w) { const i = R.wins.indexOf(w); sayNum(n, [`${PZ[i]}! ${names(S, w.w)}!`]); winT = setTimeout(() => openWin(R, i), 2600); }
+  if (w) { const i = R.wins.indexOf(w); sayNum(n, [`${PZ[i]}!`, `${names(S, w.w)}!`], i); winT = setTimeout(() => openWin(R, i), 2600); }
   else { sayNum(n); if (R.done) winT = setTimeout(finale, 2600); }
 }
 const setAuto = on => { S.auto = on && S.phase === 'play'; nextAt = Date.now() + (S.drawn.length ? 1500 : 300); commit(); };
-setInterval(() => { if (!host || !S.auto || S.phase !== 'play' || $('dlg').open || Date.now() < nextAt) return; if (window.speechSynthesis?.speaking && Date.now() < nextAt + 8000) return; draw(); }, 250);
+setInterval(() => { if (!host || !S.auto || S.phase !== 'play' || $('dlg').open || Date.now() < nextAt) return; if ((window.speechSynthesis?.speaking || Date.now() < playing) && Date.now() < nextAt + 8000) return; draw(); }, 250);
 let winOpen = null;
 function winHTML(i, x, s) {
   const c = ['#ffc93c', '#fff8ee', '#e5118f', '#28a36f', '#ff7a45'];
@@ -2692,7 +2726,7 @@ function openWin(R, i) { winOpen = i; $('win').innerHTML = winHTML(i, R.wins[i],
 function closeWin() { clearTimeout(winT); const was = winOpen; winOpen = null; $('win').hidden = true; if (was != null && host && S.phase === 'end') finale(); }
 function totals(s) { const t = {}; for (const x of calc(s).wins) for (const y of x.w) { const id = s.own[y.c]; t[id] = (t[id] || 0) + y.e; } return Object.entries(t).sort((a, b) => b[1] - a[1]); }
 const signed = (c, f) => (c > 0 ? '+' : c < 0 ? '\u2212' : '') + f(Math.abs(c));
-const totHTML = s => fic(s) ? `<ul class="tot">${Object.keys(s.players).filter(id => mineOf(s, id) || netOf(s, id)).sort((a, b) => netOf(s, b) - netOf(s, a)).map(id => `<li><span>${esc(s.players[id].name)}<small>${wonBy(s, id) ? `Vince ${eur(wonBy(s, id))}` : 'Nessun premio'}${s.pot.val ? `, conto della serata ${signed(Math.round(netOf(s, id) * s.pot.val / 100), euro)}` : ''}</small></span><span><i class="chip"></i>${bal(s, id) / 100}</span></li>`).join('')}</ul>` : `<ul class="tot">${totals(s).map(([id, e]) => `<li><span>${esc(s.players[id]?.name || 'Ospite')}</span><span>${potOf(s) || s.pot.man ? eur(e) : ''}</span></li>`).join('')}</ul>`;
+const totHTML = s => fic(s) ? `<ul class="tot">${Object.keys(s.players).filter(id => mineOf(s, id) || netOf(s, id)).sort((a, b) => netOf(s, b) - netOf(s, a)).map(id => `<li><span>${esc(s.players[id].name)}<small>${wonBy(s, id) ? `Vince ${eur(wonBy(s, id))}` : 'Nessun premio'}${s.pot.val ? `, conto della serata ${signed(Math.round(netOf(s, id) * s.pot.val / 100), euro)}` : ''}</small></span><span><i class="chip"></i>${fn(bal(s, id))}</span></li>`).join('')}</ul>` : `<ul class="tot">${totals(s).map(([id, e]) => `<li><span>${esc(s.players[id]?.name || 'Ospite')}</span><span>${potOf(s) || s.pot.man ? eur(e) : ''}</span></li>`).join('')}</ul>`;
 function finale() {
   if (!host || S.phase !== 'end') return;
   $('dlg').innerHTML = `<h2>Tombola finita</h2>${totHTML(S)}<div class="row"><button class="main" data-n="1">Rigioca con le stesse cartelle</button><button data-n="0">Nuova partita, cartelle nuove</button><button data-x>Guarda il tabellone</button></div>`;
@@ -2701,13 +2735,13 @@ function finale() {
 function again(keep) { S.phase = 'lobby'; S.round++; S.drawn = []; if (!keep) S.own = {}; shown = 0; $('dlg').close(); commit(); }
 const pplHTML = () => Object.entries(S.players).map(([id, p]) => {
   const k = taken(S).filter(c => S.own[c] === id), a = [];
-  if (fic(S)) a.push(`${bal(S, id) / 100} fiche`); else if (k.length && S.pot.total == null && S.pot.price) a.push(eur(k.length * S.pot.price)); if (p.auto) a.push('segna in automatico'); a.push(k.length ? `cartelle ${k.join(', ')}` : 'sta scegliendo');
+  if (fic(S)) a.push(eur(bal(S, id))); else if (k.length && S.pot.total == null && S.pot.price) a.push(eur(k.length * S.pot.price)); if (p.auto) a.push('segna in automatico'); a.push(k.length ? `cartelle ${k.join(', ')}` : 'sta scegliendo');
   return `<li><div><b>${esc(p.name)}</b><span class="soft">${a.join(', ')}</span></div>${fic(S) ? `<button data-g="${id}">Dai fiche</button>` : ''}<button data-c="${id}" class="${S.cond === id ? 'on' : ''}">${S.cond === id ? 'Conduce' : 'Fai condurre'}</button>${S.phase === 'lobby' ? `<button data-k="${id}" aria-label="Togli ${esc(p.name)}">Togli</button>` : ''}</li>`;
 }).join('');
 function drawPot() {
   const a = prizes(S), T = potOf(S), f = document.activeElement;
   if (!$('pz').children.length) $('pz').innerHTML = PZ.map((p, i) => `<label for="z${i}">${p}</label><input id="z${i}" inputmode="decimal">`).join('');
-  a.forEach((c, i) => { const e = $('z' + i); if (e !== f) e.value = fic(S) ? c / 100 : (c / 100).toFixed(2).replace('.', ','); });
+  a.forEach((c, i) => { const e = $('z' + i); if (e !== f) e.value = fic(S) ? fn(c) : (c / 100).toFixed(2).replace('.', ','); });
   $('total').placeholder = (S.pot.price * taken(S).length / 100).toFixed(2).replace('.', ',');
   document.querySelectorAll('[data-cur]').forEach(x => x.hidden = x.dataset.cur !== S.pot.cur); $('cur').querySelectorAll('button').forEach(b => b.className = b.dataset.u === S.pot.cur ? 'on' : '');
   const d = T - a.reduce((x, y) => x + y, 0), e = $('diff'); e.className = d ? 'bad' : '';
@@ -2727,7 +2761,7 @@ function drawHost() {
   $('board').innerHTML = Array.from({ length: 90 }, (_, i) => `<b class="${i + 1 === n ? 'now' : S.drawn.includes(i + 1) ? 'on' : ''}">${i + 1}</b>`).join('');
   if (shown !== S.drawn.length || !$('ballBox').children.length) $('ballBox').innerHTML = n ? `<div class="ball new">${n}</div>` : '<div class="ball idle">Si parte!</div>';
   shown = S.drawn.length;
-  $('say').textContent = phrase(n, pref.v); $('last').innerHTML = S.drawn.slice(-7, -1).reverse().map(x => `<b>${x}</b>`).join('');
+  $('say').textContent = phrase(n, dia()); $('last').innerHTML = S.drawn.slice(-7, -1).reverse().map(x => `<b>${x}</b>`).join('');
   $('prz').innerHTML = przHTML(R, S);
   $('draw').disabled = S.phase !== 'play'; $('auto').disabled = S.phase !== 'play'; $('rep').disabled = !n;
   $('auto').textContent = S.auto ? 'Metti in pausa' : 'Estrazione automatica'; $('auto').className = S.auto ? 'on' : '';
@@ -2738,8 +2772,8 @@ const przHTML = (R, s) => PZ.map((p, i) => { const x = R.wins[i]; return `<li cl
 
 $('new').onclick = () => openHost();
 $('res').onclick = () => openHost(LS.get('banco'));
-const val = e => fic(S) ? Math.round(cents(e.target.value) / 100) * 100 : cents(e.target.value);
-$('cur').onclick = e => { const u = e.target.dataset.u; if (!u || u === S.pot.cur) return; Object.assign(S.pot, { cur: u, price: u === 'fic' ? 500 : 100, total: null, man: null }); potFields(); commit(); };
+const val = e => fic(S) ? Math.round(cents(e.target.value) / 50) * 50 : cents(e.target.value);
+$('cur').onclick = e => { const u = e.target.dataset.u; if (!u || u === S.pot.cur) return; Object.assign(S.pot, { cur: u, price: u === 'fic' ? 50 : 100, total: null, man: null }); potFields(); commit(); };
 $('stack').oninput = e => { S.pot.stack = val(e); commit(); };
 $('val').oninput = e => { S.pot.val = cents(e.target.value); commit(); };
 $('price').oninput = e => { S.pot.price = val(e); S.pot.man = null; S.pot.total = null; $('total').value = ''; commit(); };
@@ -2747,19 +2781,65 @@ $('total').oninput = e => { S.pot.total = e.target.value.trim() ? cents(e.target
 $('mode').onclick = e => { const m = e.target.dataset.m; if (m) { S.pot.mode = m; S.pot.man = null; commit(); } };
 $('pz').oninput = e => { const a = prizes(S).slice(); a[+e.target.id.slice(1)] = val(e); S.pot.man = a; commit(); };
 $('pz').addEventListener('focusout', () => setTimeout(drawPot));
-const setV = v => { pref.v = v; LS.set('voce', pref); commit(); };
-$('voce').onclick = e => e.target.dataset.v && setV(e.target.dataset.v);
-$('voce2').onchange = e => setV(e.target.value);
+const setV = v => { pref.v = v; LS.set('voce', pref); if (host) commit(); };
+$('voce').onclick = e => { const v = e.target.dataset.v; if (!v) return; if (v === 'reg' && !nClips()) recorder(); else setV(v); };
+$('voce2').onchange = e => { if (e.target.value === 'reg' && !nClips()) { toast('Non ci sono ancora voci registrate'); e.target.value = pref.v; } else setV(e.target.value); };
 $('vox').onchange = e => { pref.uri = e.target.value; LS.set('voce', pref); };
-$('try').onclick = () => { if (pref.v === 'off') setV('nap'); sayNum(48); };
+$('try').onclick = () => { if (pref.v === 'off') setV('nap'); sayNum(pref.v === 'reg' && !clips[48] ? +Object.keys(clips)[0] : 48); };
+$('recB').onclick = $('recH').onclick = () => recorder();
+// registratore: un tocco per numero, ogni tocco salva e passa al successivo
+let mic, mr, at = 1;
+const what = k => k > 90 ? PZ[k - 91] + '!' : `${k}`;
+function recorder() {
+  at = 1; while (at < 96 && clips[at]) at++;
+  $('dlg').innerHTML = '<div id="rec"></div>'; recDraw(); if (!$('dlg').open) $('dlg').showModal();
+}
+function recDraw() {
+  const on = mr?.state === 'recording', n = nClips();
+  $('rec').innerHTML = `<h2>Registra la tua voce</h2><div class="seg"><button data-rd="nap" class="${clipD === 'nap' ? 'on' : ''}">Napoletano</button><button data-rd="rom" class="${clipD === 'rom' ? 'on' : ''}">Romano</button></div>
+<div class="say ${on ? 'live' : ''}"><b>${what(at)}</b><p>${at < 91 ? esc(phrase(at, clipD)) : 'Dillo come se avessi vinto'}</p><small>${on ? 'Sto registrando' : clips[at] ? 'Già registrato' : 'Da registrare'}</small></div>
+<button class="main" data-r="go" style="width:100%;min-height:64px;font-size:20px">${on ? (at < 96 ? 'Salva e vai al prossimo' : 'Salva') : clips[at] ? 'Registra di nuovo' : 'Registra'}</button>
+<div class="row" style="margin:10px 0 16px"><button data-r="prev" ${at < 2 ? 'disabled' : ''}>Indietro</button><button data-r="hear" ${on || !clips[at] ? 'disabled' : ''}>Ascolta</button>${on ? '<button data-r="stop">Pausa</button>' : `<button data-r="next" ${at > 95 ? 'disabled' : ''}>Avanti</button>`}</div>
+<p>Registrati ${n} su 96. Quelli che mancano li legge la voce del computer.</p>
+<div class="row" style="margin-top:14px"><button data-r="save" ${n && !on ? '' : 'disabled'}>Salva il file delle voci</button><label class="btn">Carica un file<input type="file" id="vf" accept=".json,application/json"></label><button data-x data-r="close">Chiudi</button></div>`;
+}
+async function recGo() {
+  try { mic ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true } }); } catch { return toast('Serve il permesso per il microfono'); }
+  const k = at, parts = []; mr = new MediaRecorder(mic, { audioBitsPerSecond: 48000 }); const t0 = Date.now();
+  mr.ondataavailable = e => e.data.size && parts.push(e.data);
+  const me = mr; mr.onstop = async () => { if (me.keep && Date.now() - t0 > 350 && parts.length) { clips[k] = await b64(new Blob(parts, { type: me.mimeType })); putClips(); if ($('rec')) recDraw(); } };
+  mr.start(); recDraw();
+}
+const recStop = keep => { if (mr?.state === 'recording') { mr.keep = keep; mr.stop(); } mr = null; };
+const micOff = () => { recStop(false); mic?.getTracks().forEach(t => t.stop()); mic = null; if (host) drawHost(); };
+async function recClick(d) {
+  if (d.rd) { clipD = d.rd; putClips(); return recDraw(); }
+  if (d.r === 'go') { if (mr?.state === 'recording') { recStop(true); if (at < 96) { at++; return recGo(); } recDraw(); } else recGo(); }
+  else if (d.r === 'stop') { recStop(false); recDraw(); }
+  else if (d.r === 'prev' || d.r === 'next') { recStop(false); at = Math.min(96, Math.max(1, at + (d.r === 'next' ? 1 : -1))); recDraw(); }
+  else if (d.r === 'hear') play(at).catch(() => toast('Non riesco a leggere questa registrazione'));
+  else if (d.r === 'save') {
+    const f = new File([JSON.stringify({ tombola: 1, d: clipD, clips })], 'voci-tombola.json', { type: 'application/json' });
+    if (/iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+  } else if (d.r === 'close') $('dlg').close();
+}
+$('dlg').addEventListener('close', micOff);
+$('dlg').addEventListener('change', async e => {
+  if (e.target.id !== 'vf' || !e.target.files[0]) return;
+  try { const j = JSON.parse(await e.target.files[0].text()); if (!j.tombola || !j.clips) throw 0;
+    const ok = {}; for (let k = 1; k <= 96; k++) if (typeof j.clips[k] === 'string' && /^[A-Za-z0-9+/=]+$/.test(j.clips[k])) ok[k] = j.clips[k];
+    if (!Object.keys(ok).length) throw 0; recStop(false); clips = ok; clipD = j.d === 'rom' ? 'rom' : 'nap'; await putClips(); if (host) setV('reg'); recDraw(); toast(`Caricate ${nClips()} voci`);
+  } catch { toast('Questo non è un file di voci della tombola'); }
+});
 $('go').onclick = start; $('draw').onclick = draw; $('auto').onclick = () => setAuto(!S.auto);
 $('rep').onclick = () => sayNum(S.drawn.at(-1));
 $('sec').oninput = e => { S.sec = +e.target.value; $('secO').textContent = S.sec + ' s'; }; $('sec').onchange = commit;
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 $('who').onclick = () => { $('dlg').innerHTML = `<h2>Giocatori</h2><p class="soft">Codice ${code}. Chi conduce può estrarre anche dal suo telefono.</p><ul class="ppl">${pplHTML()}</ul><div class="row" style="margin-top:16px"><button class="main" data-x>Torna al gioco</button>${S.phase === 'end' ? '<button data-n="1">Nuova partita</button>' : '<button data-q>Interrompi la partita</button>'}</div>`; $('dlg').showModal(); };
-const onPpl = e => { const { c, k, g } = e.target.dataset; if (g) { S.acc[g] = { net: acc(S, g).net, x: acc(S, g).x + (S.pot.stack || 5000) }; commit(); } if (c) { S.cond = S.cond === c ? '' : c; commit(); } if (k) { delete S.players[k]; for (const x of taken(S)) if (S.own[x] === k) delete S.own[x]; if (S.cond === k) S.cond = ''; commit(); } };
+const onPpl = e => { const { c, k, g } = e.target.dataset; if (g) { S.acc[g] = { net: acc(S, g).net, x: acc(S, g).x + (S.pot.stack || 1000) }; commit(); } if (c) { S.cond = S.cond === c ? '' : c; commit(); } if (k) { delete S.players[k]; for (const x of taken(S)) if (S.own[x] === k) delete S.own[x]; if (S.cond === k) S.cond = ''; commit(); } };
 $('ppl').onclick = onPpl;
-$('dlg').onclick = e => { const d = e.target.dataset; if (d.n) again(d.n === '1'); else if ('x' in d) $('dlg').close(); else if ('q' in d) { if (e.target.dataset.q) { S.auto = false; again(true); } else { d.q = '1'; e.target.textContent = 'Sicuro? Tocca ancora'; } } else if (host) onPpl(e); };
+$('dlg').onclick = e => { const d = e.target.dataset; if (d.r || d.rd) return recClick(d); if (d.n) again(d.n === '1'); else if ('x' in d) $('dlg').close(); else if ('q' in d) { if (e.target.dataset.q) { S.auto = false; again(true); } else { d.q = '1'; e.target.textContent = 'Sicuro? Tocca ancora'; } } else if (host) onPpl(e); };
 $('win').onclick = () => { if (host) closeWin(); else { winOpen = null; $('win').hidden = true; } };
 document.addEventListener('keydown', e => { if (host && e.code === 'Space' && S.phase === 'play' && !$('dlg').open && !/INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat) draw(); } });
 document.addEventListener('keyup', e => { if (host && e.code === 'Space' && e.target.tagName === 'BUTTON' && S.phase === 'play' && !$('dlg').open) e.preventDefault(); });
@@ -2773,8 +2853,11 @@ const STY = [['finestra', 'Finestrella'], ['bucce', 'Bucce'], ['fagioli', 'Fagio
 let old = new Set(), now = new Set();
 const hello = () => me.name && req({ op: 'hello', name: me.name, auto: !byHand() });
 const optHTML = () => `<div class="opt"><div class="seg"><button data-h="1" class="${byHand() ? 'on' : ''}">Segno io</button><button data-h="0" class="${byHand() ? '' : 'on'}">Automatico</button></div><div class="sty">${STY.map(([k, t], i) => `<button data-y="${k}" class="${style() === k ? 'on' : ''}"><span class="g ${k}"><span class="m" style="--r:${i * 40 - 30}deg">${[34, 7, 72][i]}</span></span>${t}</button>`).join('')}</div></div>`;
-const pile = c => { let n = Math.max(0, c / 100), o = ''; for (const [v, k] of [[50, 'a'], [10, 'b'], [5, 'c'], [1, 'd']]) { const q = Math.min(8, Math.floor(n / v)); n -= q * v; if (q) o += `<span class="${k}">${'<i></i>'.repeat(q)}<em>${v}</em></span>`; } return `<div class="pile" aria-hidden="true">${o}</div>`; };
-const purse = () => fic(S) ? `<div class="purse"><p><b>${bal(S, me.id) / 100}</b> fiche<small>${mine().length && S.phase !== 'end' ? `Puntate ${mine().length * S.pot.price / 100} in questa partita` : 'Nessuna puntata in corso'}</small></p>${pile(bal(S, me.id))}</div>` : '';
+const pile = c => { // qualche mezza fiche resta sempre in vista, il resto nei pezzi più grandi
+  let n = Math.max(0, c / 100), o = ''; const h = Math.min(n * 2, n % 1 ? 3 : 2); n -= h / 2;
+  for (const [v, k] of [[50, 'a'], [10, 'd'], [5, 'b'], [1, 'c']]) { const q = Math.floor(n / v); n -= q * v; if (q) o += `<span class="${k}">${'<i></i>'.repeat(Math.min(q, 8))}<em>${v}</em></span>`; }
+  return `<div class="pile" aria-hidden="true">${o}${h ? `<span class="h">${'<i></i>'.repeat(h)}<em>0,5</em></span>` : ''}</div>`; };
+const purse = () => fic(S) ? `<div class="purse"><p><b>${fn(bal(S, me.id))}</b> fiche<small>${mine().length && S.phase !== 'end' ? `Puntate ${fn(mine().length * S.pot.price)} in questa partita` : 'Nessuna puntata in corso'}</small></p>${pile(bal(S, me.id))}</div>` : '';
 const req = o => send('r', { id: me.id, r: rid(8), ...o });
 const mine = () => S ? taken(S).filter(c => S.own[c] === me.id) : [];
 function openPhone(c) {
@@ -2863,7 +2946,7 @@ let rnd = 0; setInterval(() => { if (S && !host && S.round !== rnd) { if (rnd) {
 $('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim(); if (c.length >= 4) openPhone(c); else toast('Scrivi il codice che vedi sul tabellone'); };
 const t = new URLSearchParams(location.search).get('t');
 if (t) openPhone(t); else { show('home'); const b = LS.get('banco', null); if (b && Date.now() - b.at < 432e5) { $('res').hidden = false; $('res').textContent = `Riprendi la tombola ${b.code}`; } }
-if (window.TEST) window.T = { bal, netOf, calc, split, CARDS, NAP, ROM, napNum, spoken, get S() { return S; } };
+if (window.TEST) window.T = { get clips() { return clips; }, bal, netOf, calc, split, CARDS, NAP, ROM, napNum, spoken, get S() { return S; } };
 }
 </script>
 </body></html>
