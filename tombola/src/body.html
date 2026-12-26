@@ -12,7 +12,7 @@
 <main id="lobby" hidden>
 <section><h1>Tombola di Natale</h1><div id="qr"></div><p>Inquadra il codice col telefono e scegli le tue cartelle: da una a quattro a testa.</p></section>
 <section><h2 id="cnt"></h2><div id="grid" class="hund"></div><ul id="ppl" class="ppl"></ul></section>
-<section class="pot"><h2>Partita</h2><div class="seg" id="kind"><button data-w="0">Normale</button><button data-w="1">Tombolata ubriaca</button></div><h2>Premi</h2>
+<section class="pot"><h2>Partita</h2><div class="seg" id="kind"><button data-w="0">Normale</button><button data-w="1">Ubriaca</button><button data-w="2">Destra o sinistra</button></div><p id="kindP" class="soft" hidden>Parte da sola e legge solo il numero. Dopo 3 secondi dice la direzione: pari a destra, dispari a sinistra. Si gioca anche senza cartelle.</p><h2>Premi</h2>
 <div class="seg" id="cur"><button data-u="fic">Fiche virtuali</button><button data-u="eur">Euro</button></div>
 <div class="two"><label>Costo di una cartella<input id="price" inputmode="decimal"></label><label data-cur="eur">Oppure totale in palio<input id="total" inputmode="decimal"></label><label data-cur="fic">Fiche a testa<input id="stack" inputmode="numeric"></label><label data-cur="fic" class="wide">Quanto vale una fiche, in euro (facoltativo)<input id="val" inputmode="decimal" placeholder="Niente soldi, solo gioco"></label></div>
 <div class="seg" id="mode"><button data-m="cresc">Crescenti</button><button data-m="pari">Parti uguali</button></div>
@@ -23,7 +23,7 @@
 </main>
 <main id="tab" hidden><div id="play">
 <div id="board"></div>
-<div id="side"><div id="ballBox"></div><p id="say" role="status"></p><p id="sus" hidden></p><div id="last" class="last"></div><ul id="prz" class="prz"></ul></div>
+<div id="side"><div id="ballBox"></div><p id="say" role="status"></p><div id="dir" role="status" hidden></div><p id="sus" hidden></p><div id="last" class="last"></div><ul id="prz" class="prz"></ul></div>
 <div id="bar"><button id="draw" class="main">Estrai</button><button id="auto"></button><label>ogni <output id="secO"></output><input type="range" id="sec" min="4" max="20" aria-label="Secondi tra un numero e l'altro" style="width:130px"></label>
 <select id="voce2" aria-label="Voce"><option value="nap">Napoletano</option><option value="rom">Romano</option><option value="ita">Solo numeri</option><option value="reg">Registrata</option><option value="off">Senza voce</option></select>
 <button id="rep">Ripeti</button><span class="end row"><button id="who">Giocatori</button><button id="full">Schermo intero</button></span></div>

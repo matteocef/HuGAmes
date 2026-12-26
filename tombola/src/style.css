@@ -100,6 +100,16 @@ main{position:relative;padding:82px 20px 24px}
 #fx{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
 #fx p{position:absolute;bottom:90px;background:var(--paper);color:var(--plum);border-radius:16px 16px 16px 3px;padding:10px 18px;font-weight:600;font-size:clamp(20px,2.2vw,32px);max-width:80vw;animation:sale 4.2s forwards}
 @keyframes sale{0%{transform:translateY(60px) scale(.6);opacity:0}8%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-45vh);opacity:0}}
+#kindP{margin:-2px 0 16px}
+#dir{width:100%;height:clamp(120px,23vh,240px);flex:none;border-radius:22px;background:var(--deep);display:flex;align-items:center;justify-content:center;gap:4%;padding:14px 24px;overflow:hidden}
+#dir svg{height:82%;max-width:42%;flex:0 1 auto;fill:currentColor}#dir b{font:400 clamp(34px,3.9vw,78px)/1 'Alfa Slab One',serif}
+#dir small{font:600 clamp(18px,1.8vw,28px)/1.3 Rubik,sans-serif;text-align:center}
+#dir i{display:block;width:100%;height:18px;border-radius:9px;background:var(--gold);animation:conto 3s linear forwards}
+@keyframes conto{to{transform:scaleX(0)}}
+#dir.destra{background:var(--gold);color:var(--plum);animation:vaiD .5s}#dir.sinistra{background:var(--paper);color:var(--bg);flex-direction:row;animation:vaiS .5s}
+.sinistra svg{transform:scaleX(-1)}
+@keyframes vaiD{from{transform:translateX(-60%)}}@keyframes vaiS{from{transform:translateX(60%)}}
+.pdir{display:flex;align-items:center;gap:10px;font-size:26px}.pdir svg{width:58px;fill:var(--gold);flex:none}.pdir b{font-weight:400}
 /* vincite */
 #win{position:fixed;inset:0;z-index:20;background:#33031fee;display:grid;place-items:center;align-content:center;gap:18px;padding:20px;text-align:center;overflow:hidden;width:100%;min-height:0;border-radius:0;color:#fff}
 #win h2{font-size:clamp(56px,14vw,190px);color:var(--gold);animation:pop .7s}

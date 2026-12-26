@@ -118,9 +118,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && co
 // ================= TABELLONE =================
 let voices = [], nextAt = 0, busyTill = 0, lastDraw = 0, ac, shown = -1, winT;
 const pref = LS.get('voce', { v: 'nap', uri: '' });
-const say = (parts, cb) => {
+const say = (parts, cb, queue) => {
   const y = window.speechSynthesis; if (!y || pref.v === 'off') return cb?.();
-  y.cancel(); const vo = voices.find(v => v.voiceURI === pref.uri) || voices[0];
+  if (!queue) y.cancel(); const vo = voices.find(v => v.voiceURI === pref.uri) || voices[0];
   parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'it-IT'; if (vo) u.voice = vo; u.rate = S?.drunk ? .72 : .9; if (S?.drunk) u.pitch = .8; if (cb && i === parts.length - 1) u.onend = u.onerror = cb; y.speak(u); });
 };
 // ---------- voci registrate: 1-90 i numeri, 91-96 i premi; restano nel browser e si esportano in un file ----------
@@ -140,10 +140,10 @@ async function play(k) { // toglie il silenzio ai bordi e pareggia il volume
   await new Promise(ok => src.onended = ok);
 }
 let sayId = 0;
-const parts = n => [dia() === 'nap' ? napNum(n) : String(n), ...(phrase(n, dia()) ? [spoken(phrase(n, dia()))] : [])];
+const parts = n => [dia() === 'nap' ? napNum(n) : String(n), ...(!S?.lr && phrase(n, dia()) ? [spoken(phrase(n, dia()))] : [])];
 const sayNum = async (ns, then = [], pz) => {
   ns = [].concat(ns); const my = ++sayId;
-  if (pref.v !== 'reg' || !ns.some(n => clips[n])) return say([...ns.flatMap(parts), ...then]);
+  if (S?.lr || pref.v !== 'reg' || !ns.some(n => clips[n])) return say([...ns.flatMap(parts), ...then]);
   window.speechSynthesis?.cancel();
   for (const n of ns) { if (clips[n]) { try { await play(n); } catch { await new Promise(ok => say(parts(n), ok)); } } else await new Promise(ok => say(parts(n), ok)); if (my !== sayId) return; }
   if (then.length) sayWin(then, pz);
@@ -170,7 +170,7 @@ const RX = [['Fischia', n => `${n} fischia`, () => sweep([1500, 2600, 2500, 1400
 let fxN = 0;
 function bubble(t) { const e = document.createElement('p'); e.textContent = t; e.style.left = 4 + (fxN++ * 23) % 60 + '%'; $('fx').append(e); setTimeout(() => e.remove(), 4200); while ($('fx').children.length > 8) $('fx').firstChild.remove(); }
 const rxAt = {};
-const fresh = () => ({ v: 1, phase: 'lobby', round: 1, players: {}, own: {}, drawn: [], wins: [], tn: 0, grp: [], fake: null, over: false, drunk: false, acc: {}, pot: { cur: 'fic', price: 50, stack: 1000, val: 0, total: null, mode: 'cresc', man: null }, auto: false, sec: 8, voce: 'nap', cond: '' });
+const fresh = () => ({ v: 1, phase: 'lobby', round: 1, players: {}, own: {}, drawn: [], wins: [], tn: 0, grp: [], fake: null, over: false, drunk: false, lr: false, dir: '', acc: {}, pot: { cur: 'fic', price: 50, stack: 1000, val: 0, total: null, mode: 'cresc', man: null }, auto: false, sec: 8, voce: 'nap', cond: '' });
 function commit() { S.v++; S.voce = dia(); LS.set('banco', { code, S, at: Date.now() }); send('s', S, true); drawHost(); }
 function openHost(saved) {
   host = true; code = saved ? saved.code : rid(CODE); S = saved ? { ...fresh(), ...saved.S } : fresh(); S.pot = { ...fresh().pot, ...S.pot }; S.auto = false; S.fake = null;
@@ -179,7 +179,7 @@ function openHost(saved) {
   const k = qrcode(0, 'M'); k.addData(location.origin + location.pathname + '?t=' + code); k.make();
   $('qr').innerHTML = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replaceAll('black', '#3a0424').replaceAll('white', '#fff8ee') + `<b>${code}</b>`;
   potFields();
-  shown = S.drawn.length; loadVoices(); awake(); commit(); connect(onReq, () => send('s', S, true)); if (S.over && S.phase === 'play') finish();
+  shown = S.drawn.length; loadVoices(); awake(); commit(); connect(onReq, () => send('s', S, true)); if (S.over && S.phase === 'play') finish(); if (S.lr && S.phase === 'play') reveal();
 }
 const num = c => c ? String(c / 100).replace('.', ',') : '';
 function potFields() { $('price').value = num(S.pot.price); $('total').value = S.pot.total != null ? num(S.pot.total) || '0' : ''; $('stack').value = num(S.pot.stack); $('val').value = num(S.pot.val); }
@@ -205,12 +205,18 @@ function onReq(d) {
 }
 setInterval(() => host && send('s', S, true), 15000);
 const broke = () => fic(S) ? Object.keys(S.players).filter(id => mineOf(S, id) && bal(S, id) < 0) : [];
-const clean = () => Object.assign(S, { drawn: [], wins: [], tn: 0, grp: [], fake: null, over: false });
-function start() { if (S.phase !== 'lobby' || !taken(S).length || broke().length) return; S.phase = 'play'; clean(); shown = 0; commit(); }
+const clean = () => Object.assign(S, { drawn: [], wins: [], tn: 0, grp: [], fake: null, over: false, dir: '' });
+function start() { if (S.phase !== 'lobby' || (!taken(S).length && !S.lr) || broke().length) return; S.phase = 'play'; clean(); shown = 0; commit(); if (S.lr) setAuto(true); }
 const rand = n => { const lim = 4294967296 - 4294967296 % n; let x; do x = crypto.getRandomValues(new Uint32Array(1))[0]; while (x >= lim); return x % n; };
 const pick = a => a[rand(a.length)];
 const inSack = () => Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.drawn.includes(n));
-let winPend = false, finT, fakeT, nearSaid = '';
+let winPend = false, finT, fakeT, dirT, nearSaid = '';
+// ---------- destra o sinistra: si legge solo il numero, dopo 3 secondi la direzione (pari destra, dispari sinistra) ----------
+const WAIT = 3000;
+function reveal() {
+  clearTimeout(dirT); const n = S.grp.at(-1); if (!S.lr || S.phase === 'lobby' || !n || S.dir) return;
+  S.dir = n % 2 ? 'sinistra' : 'destra'; commit(); tone(n % 2 ? [[660, 0, .15], [440, .13, .4]] : [[440, 0, .15], [660, .13, .4]]); say([S.dir + '!'], null, winOpen != null);
+}
 // ---------- tombolata ubriaca: chi estrae si confonde. Il numero sbagliato non vale mai. ----------
 const OOPS = {
   no: { nap: ["Anze no, aggio sbagliato!", "No no, chisto nun vale!", "Scusate, aggio visto doppio!"], rom: ["Anzi no, me so' sbajato!", "No no, questo nun vale!", "Scusate, ce vedo doppio!"], ita: ['Anzi no, ho sbagliato!', 'No no, questo non vale!', 'Scusate, ci vedo doppio!'] },
@@ -220,7 +226,7 @@ const OOPS = {
 };
 const oops = k => pick(OOPS[k][dia()] || OOPS[k].ita);
 function draw() {
-  if (S.phase !== 'play' || S.over || S.fake || winPend || S.drawn.length >= 90 || Date.now() - lastDraw < 1200) return;
+  if (S.phase !== 'play' || S.over || S.fake || winPend || (S.lr && S.grp.length && !S.dir) || S.drawn.length >= 90 || Date.now() - lastDraw < 1200) return;
   closeWin(); lastDraw = Date.now(); const x = S.drunk && S.tn ? rand(100) : 99;
   if (x < 28) { // annuncia un numero e poi ci ripensa
     const sack = inSack(); let k = 'no', n = pick(sack);
@@ -234,13 +240,16 @@ function draw() {
 }
 function pull(fixed, many = 1) {
   const got = fixed || []; while (got.length < many && S.drawn.length + got.length < 90) got.push(pick(inSack().filter(n => !got.includes(n))));
-  S.drawn.push(...got); S.grp = got; S.tn++;
+  S.drawn.push(...got); S.grp = got; S.tn++; S.dir = '';
   const h = hits(S), p = S.wins.length, w = p > 5 ? [] : Object.keys(S.players).filter(id => S.players[id].auto).flatMap(id => qual(S, id, p, h));
   if (w.length) S.wins.push({ t: S.tn, w });
   const near = suspense(S), tail = got.length > 1 ? [spoken(oops('tanti'))] : [];
-  nextAt = Date.now() + S.sec * 1000 + (w.length ? 7000 : 0) + (got.length - 1) * 2500;
+  nextAt = Date.now() + (S.lr ? Math.max(7, S.sec) : S.sec) * 1000 + (w.length ? 7000 : 0) + (got.length - 1) * 2500;
   commit(); tone([[520, 0, .12], [660, .1, .12], [880, .2, .3]]);
-  if (w.length) { winPend = true; sayNum(got, [`${PZ[p]}!`, `${names(S, w)}!`], p); winT = setTimeout(() => { winPend = false; openWin(p); }, 2600 + (got.length - 1) * 1500); }
+  if (S.lr) {
+    sayNum(got); dirT = setTimeout(reveal, WAIT);
+    if (w.length) { winPend = true; winT = setTimeout(() => { winPend = false; openWin(p); sayWin([`${PZ[p]}!`, `${names(S, w)}!`], p); }, WAIT + 2000); }
+  } else if (w.length) { winPend = true; sayNum(got, [`${PZ[p]}!`, `${names(S, w)}!`], p); winT = setTimeout(() => { winPend = false; openWin(p); }, 2600 + (got.length - 1) * 1500); }
   else if (near && near !== nearSaid) { nearSaid = near; sayNum(got, [near]); sweepBeat(); } else sayNum(got, tail);
   ending(w.length ? 10500 : 12000);
 }
@@ -284,10 +293,10 @@ const signed = (c, f) => (c > 0 ? '+' : c < 0 ? '\u2212' : '') + f(Math.abs(c));
 const totHTML = s => fic(s) ? `<ul class="tot">${Object.keys(s.players).filter(id => mineOf(s, id) || netOf(s, id)).sort((a, b) => netOf(s, b) - netOf(s, a)).map(id => `<li><span>${esc(s.players[id].name)}<small>${wonBy(s, id) ? `Vince ${eur(wonBy(s, id))}` : 'Nessun premio'}${s.pot.val ? `, conto della serata ${signed(Math.round(netOf(s, id) * s.pot.val / 100), euro)}` : ''}</small></span><span><i class="chip"></i>${fn(bal(s, id))}</span></li>`).join('')}</ul>` : `<ul class="tot">${totals(s).map(([id, e]) => `<li><span>${esc(s.players[id]?.name || 'Ospite')}</span><span>${potOf(s) || s.pot.man ? eur(e) : ''}</span></li>`).join('')}</ul>`;
 function finale() {
   if (!host || S.phase !== 'end') return;
-  $('dlg').innerHTML = `<h2>Tombola finita</h2>${totHTML(S)}<div class="row"><button class="main" data-n="1">Rigioca con le stesse cartelle</button><button data-n="0">Nuova partita, cartelle nuove</button><button data-x>Guarda il tabellone</button></div>`;
+  $('dlg').innerHTML = `<h2>${S.lr && !taken(S).length ? 'Numeri finiti' : 'Tombola finita'}</h2>${totHTML(S)}<div class="row"><button class="main" data-n="1">Rigioca con le stesse cartelle</button><button data-n="0">Nuova partita, cartelle nuove</button><button data-x>Guarda il tabellone</button></div>`;
   if (!$('dlg').open) $('dlg').showModal();
 }
-function again(keep) { clearTimeout(finT); clearTimeout(fakeT); clearTimeout(winT); winPend = false; closeWin(); S.phase = 'lobby'; S.round++; clean(); if (!keep) S.own = {}; shown = 0; $('dlg').close(); commit(); }
+function again(keep) { clearTimeout(finT); clearTimeout(fakeT); clearTimeout(dirT); clearTimeout(winT); winPend = false; closeWin(); S.phase = 'lobby'; S.round++; clean(); if (!keep) S.own = {}; shown = 0; $('dlg').close(); commit(); }
 const pplHTML = () => Object.entries(S.players).map(([id, p]) => {
   const k = taken(S).filter(c => S.own[c] === id), a = [];
   if (fic(S)) a.push(eur(bal(S, id))); else if (k.length && S.pot.total == null && S.pot.price) a.push(eur(k.length * S.pot.price)); if (p.auto) a.push('segna in automatico'); a.push(k.length ? `cartelle ${k.join(', ')}` : 'sta scegliendo');
@@ -309,8 +318,8 @@ function drawHost() {
   if (lob) {
     $('cnt').textContent = `Cartelle prese: ${k.length} su 100`;
     $('grid').innerHTML = CARDS.map((_, i) => S.own[i + 1] ? `<span class="mine">${i + 1}<small>${esc(nameOf(S, i + 1))}</small></span>` : `<span>${i + 1}</span>`).join('');
-    $('ppl').innerHTML = pplHTML(); const no = broke(); $('go').disabled = !k.length || !!no.length; $('go').textContent = no.length ? `Mancano fiche a ${no.map(id => S.players[id].name).join(', ')}` : 'Inizia la tombola'; drawPot();
-    $('kind').querySelectorAll('button').forEach(b => b.className = !!+b.dataset.w === S.drunk ? 'on' : ''); document.body.classList.toggle('drunk', S.drunk);
+    $('ppl').innerHTML = pplHTML(); const no = broke(); $('go').disabled = (!k.length && !S.lr) || !!no.length; $('go').textContent = no.length ? `Mancano fiche a ${no.map(id => S.players[id].name).join(', ')}` : S.lr ? 'Via!' : 'Inizia la tombola'; $('kindP').hidden = !S.lr; drawPot();
+    $('kind').querySelectorAll('button').forEach(b => b.className = +b.dataset.w === (S.lr ? 2 : S.drunk ? 1 : 0) ? 'on' : ''); document.body.classList.toggle('drunk', S.drunk);
     $('voce').querySelectorAll('button').forEach(b => b.className = b.dataset.v === pref.v ? 'on' : ''); return;
   }
   const g = S.grp, F = S.fake, n = g.at(-1), R = calc(S), key = F ? 'f' + F.n + !!F.no : S.tn; document.body.classList.toggle('drunk', S.drunk);
@@ -318,20 +327,22 @@ function drawHost() {
   if (shown !== key || !$('ballBox').children.length) { $('ballBox').className = g.length > 1 && !F ? 'many' : ''; $('ballBox').innerHTML = F ? `<div class="ball ${F.no ? 'oops' : 'new'}">${F.n}</div>` : n ? g.map(x => `<div class="ball new">${x}</div>`).join('') : '<div class="ball idle">Si parte!</div>'; }
   shown = key;
   const near = suspense(S); $('sus').textContent = near; $('sus').hidden = !near;
+  $('dir').hidden = !S.lr; $('say').hidden = S.lr; $('prz').hidden = S.lr && !taken(S).length; if (S.lr && $('dir').dataset.k !== S.tn + S.dir) { $('dir').dataset.k = S.tn + S.dir; $('dir').className = S.dir; $('dir').innerHTML = dirHTML(S); }
   $('say').textContent = F ? F.no || phrase(F.n, dia()) : g.length > 1 ? 'Tutti insieme!' : phrase(n, dia()); $('last').innerHTML = S.drawn.slice(0, F ? undefined : -g.length || undefined).slice(-6).reverse().map(x => `<b>${x}</b>`).join('');
   $('prz').innerHTML = przHTML(R, S);
   $('draw').disabled = S.phase !== 'play' || S.over || !!F; $('auto').disabled = S.phase !== 'play' || S.over; $('rep').disabled = !n;
   $('auto').textContent = S.auto ? 'Metti in pausa' : 'Estrazione automatica'; $('auto').className = S.auto ? 'on' : '';
-  $('sec').value = S.sec; $('secO').textContent = S.sec + ' s'; $('voce2').value = pref.v;
+  $('sec').min = S.lr ? 7 : 4; $('sec').value = S.sec; $('secO').textContent = S.sec + ' s'; $('voce2').value = pref.v;
   if ($('dlg').open && $('dlg').querySelector('.ppl')) $('dlg').querySelector('.ppl').innerHTML = pplHTML();
 }
+const dirHTML = s => s.dir ? `<svg viewBox="0 0 200 80" aria-hidden="true"><path d="M8 27H122V5L192 40 122 75V53H8Z"/></svg><b>${s.dir === 'destra' ? 'Destra!' : 'Sinistra!'}</b>` : s.grp.length ? '<i></i>' : '<small>Pari a destra, dispari a sinistra</small>';
 const przHTML = (R, s) => PZ.map((p, i) => { const x = R.wins[i]; return `<li class="${x ? 'won' : i === R.pi && s.phase === 'play' ? 'next' : ''}"><b><span style="all:unset">${p}</span>${R.pr[i] ? `<span style="all:unset">${eur(R.pr[i])}</span>` : ''}</b><span>${x ? esc(names(s, x.w)) : i === R.pi && s.phase === 'play' ? 'si gioca ora' : '&nbsp;'}</span></li>`; }).join('');
 
 $('new').onclick = () => openHost();
 $('res').onclick = () => openHost(LS.get('banco'));
 const val = e => fic(S) ? Math.round(cents(e.target.value) / 50) * 50 : cents(e.target.value);
 $('cur').onclick = e => { const u = e.target.dataset.u; if (!u || u === S.pot.cur) return; Object.assign(S.pot, { cur: u, price: u === 'fic' ? 50 : 100, total: null, man: null }); potFields(); commit(); };
-$('kind').onclick = e => { const w = e.target.dataset.w; if (w) { S.drunk = w === '1'; commit(); } };
+$('kind').onclick = e => { const w = e.target.dataset.w; if (w) { S.drunk = w === '1'; S.lr = w === '2'; if (S.lr) S.sec = Math.max(8, S.sec); commit(); } };
 $('stack').oninput = e => { S.pot.stack = val(e); commit(); };
 $('val').oninput = e => { S.pot.val = cents(e.target.value); commit(); };
 $('price').oninput = e => { S.pot.price = val(e); S.pot.man = null; S.pot.total = null; $('total').value = ''; commit(); };
@@ -423,7 +434,7 @@ function safe(d) {
   try {
     const N = (x, a, b, z = 0) => int(x, a, b) ? x : z, nums = a => [...new Set(a.filter(x => int(x, 1, 90)))], has = (l, x, z) => l.includes(x) ? x : z;
     if (!int(d.v, 1, 1e9) || !['lobby', 'play', 'end'].includes(d.phase)) return null;
-    const o = { v: d.v, phase: d.phase, round: N(d.round, 1, 1e6, 1), tn: N(d.tn, 0, 1000), sec: N(d.sec, 1, 99, 8), auto: !!d.auto, over: !!d.over, drunk: !!d.drunk, voce: has(['nap', 'rom', 'ita', 'off'], d.voce, 'nap'), cond: ID.test(d.cond) ? d.cond : '', players: {}, own: {}, acc: {}, drawn: nums(d.drawn), grp: nums(d.grp).slice(0, 4), wins: [], fake: null };
+    const o = { v: d.v, phase: d.phase, round: N(d.round, 1, 1e6, 1), tn: N(d.tn, 0, 1000), sec: N(d.sec, 1, 99, 8), auto: !!d.auto, over: !!d.over, drunk: !!d.drunk, lr: !!d.lr, dir: has(['destra', 'sinistra'], d.dir, ''), voce: has(['nap', 'rom', 'ita', 'off'], d.voce, 'nap'), cond: ID.test(d.cond) ? d.cond : '', players: {}, own: {}, acc: {}, drawn: nums(d.drawn), grp: nums(d.grp).slice(0, 4), wins: [], fake: null };
     for (const [id, p] of Object.entries(d.players).slice(0, 100)) if (ID.test(id)) o.players[id] = { name: String(p.name).slice(0, 14), auto: !!p.auto };
     for (const [c, id] of Object.entries(d.own)) if (int(+c, 1, 100) && o.players[id]) o.own[+c] = id;
     for (const [id, a] of Object.entries(d.acc || {})) if (ID.test(id)) o.acc[id] = { x: N(a.x, -1e12, 1e12), net: N(a.net, -1e12, 1e12) };
@@ -469,7 +480,7 @@ function phone() {
     h = `<div class="row"><h1 style="flex:1">Ciao ${esc(me.name)}</h1><button data-a="nome">Cambia nome</button></div>
 <p>${my.length ? `Hai ${pl(my.length, 'cartella', 'cartelle')}${!fic(S) && S.pot.total == null && S.pot.price ? `, ${eur(my.length * S.pot.price)}` : ''}. ${poor && my.length < MAX ? 'Non hai fiche per un\'altra: chiedile a chi tiene il tabellone.' : full ? 'Sei al massimo: aspetta che si cominci.' : `Puoi prenderne ancora ${MAX - my.length}.`}` : poor ? 'Non hai abbastanza fiche: chiedile a chi tiene il tabellone.' : `Tocca un numero per vedere la cartella, poi prendila. Massimo quattro${fic(S) && S.pot.price ? `, ${eur(S.pot.price)} l'una` : ''}.`}</p>
 ${purse()}
-${S.cond === me.id ? `<button class="main" data-a="go" ${taken(S).length ? '' : 'disabled'}>Inizia la tombola</button>` : ''}
+${S.cond === me.id ? `<button class="main" data-a="go" ${taken(S).length || S.lr ? '' : 'disabled'}>${S.lr ? 'Via!' : 'Inizia la tombola'}</button>` : ''}
 ${my.map(c => cardHTML(c, { head: `<button data-d="${c}">${pend[c] ? 'Attendi' : 'Restituisci'}</button>` })).join('')}
 ${my.length ? `<div><h2 style="margin-bottom:10px">Come segni i numeri</h2>${optHTML()}</div>` : ''}
 ${full ? '' : '<button data-a="caso">Prendine una a caso</button>'}
@@ -479,10 +490,10 @@ ${look && !full ? `<div id="prev" class="card">${cardHTML(look).replace('class="
     const F = S.fake, g = F ? [F.n] : S.grp, n = g.at(-1), R = calc(S), rows = {}, p = cur(S); let best = 9;
     R.wins.forEach((x, i) => x.w.forEach(y => { (rows[y.c] ??= new Set()); if (i < 4) rows[y.c].add(y.r); else [0, 1, 2].forEach(r => rows[y.c].add(r)); }));
     for (const c of my) best = Math.min(best, R.pi < 4 ? R.pi + 2 - Math.max(...R.hit[c]) : 15 - R.hit[c].reduce((a, b) => a + b) || 9);
-    h = `<div id="now"><div class="bigs k${g.length}">${(g.length ? g : ['']).map(x => `<span class="big ${F?.no ? 'oops' : ''}">${x}</span>`).join('')}</div><div><p>${F?.no ? esc(F.no) : g.length > 1 ? 'Tutti insieme!' : n ? esc(phrase(n, S.voce) || 'Ultimo numero') : 'Si parte!'}</p><div class="last">${S.drawn.slice(0, F ? undefined : -g.length || undefined).slice(-5).reverse().map(x => `<b>${x}</b>`).join('')}</div></div></div>
+    h = `<div id="now"><div class="bigs k${g.length}">${(g.length ? g : ['']).map(x => `<span class="big ${F?.no ? 'oops' : ''}">${x}</span>`).join('')}</div><div><p>${S.lr && n ? S.dir ? `<span class="pdir ${S.dir}">${dirHTML(S)}</span>` : 'Da che parte?' : F?.no ? esc(F.no) : g.length > 1 ? 'Tutti insieme!' : n ? esc(phrase(n, S.voce) || 'Ultimo numero') : 'Si parte!'}</p><div class="last">${S.drawn.slice(0, F ? undefined : -g.length || undefined).slice(-5).reverse().map(x => `<b>${x}</b>`).join('')}</div></div></div>
 ${S.cond === me.id && S.phase === 'play' ? `<div id="cmd"><button class="main" data-a="draw">Estrai</button><button data-a="auto">${S.auto ? 'Pausa' : 'Automatica'}</button></div>` : ''}
 ${S.phase === 'end' ? `<div><h2 style="margin-bottom:8px">Tombola finita</h2>${totHTML(S)}</div>` : ''}
-${!my.length ? '<p>Questa partita è già cominciata. Potrai prendere le cartelle alla prossima.</p>' : S.phase === 'play' && !byHand() && best === 1 ? `<p style="font-weight:600;color:var(--gold)">Ti manca un numero per ${['l\'ambo', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.pi]}!</p>` : ''}
+${!my.length && S.lr ? '<p>Segui la direzione: pari a destra, dispari a sinistra.</p>' : !my.length ? '<p>Questa partita è già cominciata. Potrai prendere le cartelle alla prossima.</p>' : S.phase === 'play' && !byHand() && best === 1 ? `<p style="font-weight:600;color:var(--gold)">Ti manca un numero per ${['l\'ambo', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.pi]}!</p>` : ''}
 <div class="rx">${RX.map((x, i) => `<button data-x="${i}">${x[0]}</button>`).join('')}</div>
 ${my.map(c => cardHTML(c, { play: 1, win: rows[c] })).join('')}
 ${purse()}
