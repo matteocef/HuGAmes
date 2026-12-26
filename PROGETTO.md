@@ -100,7 +100,7 @@ Fatta in Chrome, con server MQTT locale e telefoni simulati. Esito positivo per:
 
 ## Burraco: cosa è cambiato il 26 dicembre
 
-Tempo per turno fisso a 60 secondi, menu speciale con 7 tocchi sul logo o sul codice stanza, colore del tavolo a scelta (resta su quel dispositivo). Chat anche nella stanza d'attesa: chi arriva dopo riceve i messaggi già scritti.
+Tempo per turno fisso a 60 secondi, menu speciale con 7 tocchi sul logo o sul codice stanza, colore del tavolo a scelta (resta su quel dispositivo). Chat anche nella stanza d'attesa: chi arriva dopo riceve i messaggi già scritti. Robottino accanto a chi è sostituito dal computer, burrachi in una colonna sola, giochi corti impilati quando sono tanti.
 
 ## Metterlo su un altro sito
 
