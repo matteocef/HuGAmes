@@ -106,6 +106,22 @@ Tempo per turno fisso a 60 secondi, menu speciale con 7 tocchi sul logo o sul co
 
 Si copiano le cartelle così come sono: QR e link si adattano all'indirizzo. Serve **HTTPS**, senza il quale cifratura e microfono non funzionano. La tombola pesa circa 520 KB, circa 190 KB se il server comprime: 100 aperture sono una cinquantina di MB. Un hosting condiviso basta per le pagine, ma non per il server MQTT. Dopo il caricamento la partita non passa dal sito ma dai server MQTT.
 
+## Giocare su una TV
+
+- **Consigliato:** computer collegato con HDMI, poi "Schermo intero". La voce esce dalla TV.
+- **Senza cavo:** AirPlay da Mac, Miracast da Windows, "Trasmetti" da Chrome.
+- **Fire Stick:** Silk Browser sulla pagina della tombola, poi "Fai condurre" per estrarre dal telefono. La voce italiana può mancare: provarla prima, oppure usare le voci registrate.
+
+## Versione per un marchio
+
+Idea: la stessa tombola con logo, colori, segnalini, smorfia, voce e premi del marchio. Esiste una presentazione PDF di 10 pagine (`HuGAmes-presentazione.pdf`, non in questo repo) con esempi di marchi inventati. Mancano i contatti in ultima pagina.
+
+Prima di un evento pubblico servono server dedicato, prova sul posto e informativa privacy se si raccolgono dati. Se ci sono premi per il pubblico va verificata con un consulente la disciplina dei concorsi a premio (DPR 430/2001).
+
+## Prove del gioco
+
+Gli script di prova usati finora non sono nel repo. Le modifiche alla tombola vanno riprovate almeno così: due telefoni che prendono la stessa cartella, una partita intera, una ricarica del tabellone a metà partita.
+
 ## Server proprio (non ancora fatto)
 
 Serve solo un broker MQTT (Mosquitto) raggiungibile in WebSocket sicuro (`wss://`). Le pagine restano dove sono.
