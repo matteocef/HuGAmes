@@ -1,6 +1,6 @@
 # HuGAmes: stato del progetto
 
-Aggiornato al 26 dicembre 2026. Questo file serve per riprendere il lavoro da un'altra chat, da Claude Code o da un'altra persona.
+Aggiornato al 29 dicembre 2026. Questo file serve per riprendere il lavoro da un'altra chat, da Claude Code o da un'altra persona.
 
 ## Cos'è
 
@@ -15,11 +15,12 @@ Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabello
 
 | Percorso | Contenuto |
 | --- | --- |
-| `index.html` | Pagina iniziale con i tre giochi |
+| `index.html` | Pagina iniziale con i quattro giochi |
 | `tombola/index.html` | Tombola pubblicata, tutto in un file. **Generata: non modificarla a mano** |
 | `tombola/src/` | Sorgenti della tombola: `app.js`, `style.css`, `body.html`, `cards.txt`, librerie e `build.py` |
 | `burraco/` | Burraco online: `engine.js` regole, `app.js` interfaccia e rete, `style.css` |
 | `tabellone/index.html` | Frase misteriosa: computer come tabellone, telefono come telecomando |
+| `ruota/index.html` | Ruota della scelta, tutta in un file più due font |
 
 Per modificare la tombola si cambiano i file in `tombola/src/` e si rilancia:
 
@@ -103,6 +104,16 @@ Fatta in Chrome, con server MQTT locale e telefoni simulati. Esito positivo per:
 Tempo per turno fisso a 60 secondi, menu speciale con 7 tocchi sul logo o sul codice stanza, colore del tavolo a scelta (resta su quel dispositivo). Chat anche nella stanza d'attesa: chi arriva dopo riceve i messaggi già scritti. Robottino accanto a chi è sostituito dal computer, burrachi in una colonna sola, giochi corti impilati quando sono tanti.
 
 **29 dicembre, torneo.** Coppie fisse (4, 8, 12 o 16), gironi da 4 con tre partite a testa, poi eliminazione secca. Mano singola, 3 mani, 505, 1005 o 2005 punti, scelti a parte per girone e finali. Regole e tabellone in `torneo.js`, calcolati allo stesso modo su ogni telefono. Nessun server in più.
+
+## Ruota della scelta
+
+Aggiunta il 29 dicembre 2026. Funziona da sola su un dispositivo, senza rete né stanze.
+
+- Fino a 100 voci per ruota, anche incollate come elenco. "Pizza x3" vale tre volte. Più ruote salvate.
+- Emoji scelte dal testo se non le mette l'utente: parole nella costante `D`, riserva in `POOL`.
+- Da 1 a 10 vincitori per giro senza doppioni, con opzione per togliere chi è già uscito. Sorteggio con `crypto.getRandomValues`.
+- Dieci temi nell'elenco `T`, ruote pronte in `PRE`.
+- Dati in `localStorage`, chiave `ruota-scelta-v1`: restano su quel browser.
 
 ## Metterlo su un altro sito
 

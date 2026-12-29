@@ -5,6 +5,7 @@ Giochi da fare insieme, nel browser, senza installare niente.
 - `tombola/`: tabellone sullo schermo grande, cartelle sui telefoni con il QR code
 - `burraco/`: burraco online tra amici, con stanza e link d'invito
 - `tabellone/`: frase misteriosa sul computer, telefono come telecomando
+- `ruota/`: ruota della scelta con voci proprie, emoji automatiche e temi di colore
 
 Per i dettagli tecnici: `PROGETTO.md`.
 

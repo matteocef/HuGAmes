@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruota della scelta</title>
+<meta name="description" content="Fai girare la ruota e lascia scegliere a lei: fino a 100 voci tue, uno o più vincitori.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d6006c">
+<style>
+@font-face{font-family:'Lilita One';font-display:swap;src:url(lilita.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(figtree.woff2) format('woff2')}
+:root{color-scheme:light;--bg:#d6006c;--ink:#fff;--p:#fff;--pi:#2a0016;--a:#c4005f;--ai:#fff;--rim:#2a0016;--bulb:#ffe27a;--line:color-mix(in srgb,var(--pi) 18%,transparent);--soft:color-mix(in srgb,var(--pi) 7%,var(--p))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.now,#go{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:0 14px;font-weight:600;background:var(--soft)}
+input:not([type=range],[type=checkbox]),select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--p);color:var(--pi);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--a);color:var(--ai)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+.stage{padding:18px 16px 26px;text-align:center}
+.stage :focus-visible{outline-color:var(--ink)}
+.top{display:flex;gap:8px;align-items:center;max-width:560px;margin:0 auto 14px}
+.top h1{font-size:20px;flex:none}
+.top select{flex:1;font-weight:600}
+.now{font-size:clamp(26px,7vw,42px);height:2.15em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.now span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.now.win span{animation:pop .5s cubic-bezier(.2,2,.4,1)}
+@keyframes pop{from{transform:scale(.6)}}
+#wheel{position:relative;width:min(100%,560px,66svh);min-width:min(100%,280px);aspect-ratio:1;margin:14px auto 0;touch-action:manipulation}
+#wheel canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#disc{will-change:transform;cursor:pointer}
+#pin{position:absolute;left:50%;top:-10px;width:12%;margin-left:-6%;transform-origin:50% 25%;z-index:2;pointer-events:none;overflow:visible}
+#go{position:absolute;inset:0;margin:auto;width:23%;height:23%;min-height:0;padding:0;border-radius:50%;font-size:clamp(18px,5vw,30px);background:var(--p);color:var(--pi);box-shadow:0 0 0 5px var(--rim),0 5px 0 5px #0004;z-index:1}
+#go:active{transform:scale(.95)}
+#wins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:20px auto 0;padding:0;max-width:560px}
+#wins li{background:var(--p);color:var(--pi);border-radius:99px;padding:6px 14px;font-weight:800;overflow-wrap:anywhere}
+.count{margin:14px 0 0;font-weight:600}
+.fly{position:fixed;width:11px;height:16px;pointer-events:none;z-index:9;left:0;top:0}
+</style>
+<main>
+<section class="stage" id="stage">
+<div class="top"><h1>Ruota</h1><select id="pick" aria-label="Scegli la ruota"></select><button id="new" class="pri" style="background:var(--p);color:var(--pi)">Nuova</button></div>
+<div class="now" id="now" aria-live="off"><span></span></div>
+<div id="wheel"><canvas id="rim"></canvas><canvas id="disc"></canvas>
+<svg id="pin" viewBox="0 0 60 76" aria-hidden="true"><path d="M30 74 6 30a27 27 0 1 1 48 0Z" fill="var(--bulb)" stroke="var(--rim)" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="25" r="9" fill="var(--a)"/></svg>
+<button id="go">Gira</button></div>
+<ul id="wins" aria-live="polite"></ul>
+<p class="count" id="count"></p>
+</section>
+<style>
+.panel{background:var(--p);color:var(--pi);padding:26px 16px 40px;border-radius:26px 26px 0 0;display:grid;gap:30px;align-content:start}
+.panel h2{font-size:24px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.add textarea{resize:vertical;height:64px;display:block}
+.hint{font-size:14px;margin:8px 0 14px;opacity:.8}
+#list{list-style:none;margin:12px 0 0;padding:0;max-height:520px;overflow-y:auto;overscroll-behavior:auto}
+#list li{display:grid;grid-template-columns:32px 48px minmax(0,1fr) 62px 40px;gap:6px;padding:4px 3px;align-items:center}
+#list li.off input,#list li.off select{opacity:.45}
+#list li.off .t{text-decoration:line-through}
+#list .on{padding:0;width:28px;height:44px;border:2px solid var(--line);border-radius:9px;font-size:16px}
+#list .e{text-align:center;padding:0;font-size:22px}
+#list .q{padding:4px 2px 4px 8px}
+#list .x{padding:0;font-size:20px;background:none}
+#themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#themes button{padding:10px 4px;display:grid;justify-items:center;gap:6px;font-size:14px;border:2.5px solid transparent}
+#themes button[aria-pressed=true]{border-color:var(--a)}
+#themes i{width:46px;height:46px;border-radius:50%;border:4px solid}
+.opt{display:grid;gap:4px}
+.opt label{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px;font-weight:600}
+.opt input[type=checkbox]{width:26px;height:26px;accent-color:var(--a);flex:none}
+.opt input[type=range]{width:min(180px,45%);accent-color:var(--a);height:44px}
+.opt select{width:88px}
+#hist{margin:0;padding:0;list-style:none;max-height:260px;overflow-y:auto}
+#hist li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+#hist time{opacity:.75;flex:none;font-variant-numeric:tabular-nums}
+#hist span{overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--pi);color:var(--p);border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:8;font-weight:600;box-shadow:0 6px 20px #0005}
+#toast button{background:var(--p);color:var(--pi)}
+@media(min-width:940px){main{grid-template-columns:minmax(0,1fr) 460px;min-height:100vh}.stage{position:sticky;top:0;align-self:start;padding-top:28px}.panel{border-radius:0;box-shadow:100vw 0 0 100vw transparent}.top h1{font-size:28px}}
+</style>
+<section class="panel" id="panel">
+<div>
+<h2>Voci</h2>
+<label for="name" style="font-weight:600">Nome della ruota</label>
+<input id="name" maxlength="50" style="margin:4px 0 12px" autocomplete="off">
+<div class="add"><textarea id="txt" aria-label="Nuove voci" placeholder="Scrivi o incolla un elenco"></textarea><button id="add" class="pri">Aggiungi</button></div>
+<p class="hint">Una voce per riga o separate da virgole. "Pizza x3" vale tre volte. Per un'emoji tua, mettila davanti o tocca quella nell'elenco.</p>
+<div class="row"><button id="mix">Mescola</button><button id="all">Riattiva tutte</button><button id="copy">Copia elenco</button><button id="clear">Svuota</button></div>
+<ul id="list"></ul>
+</div>
+<div><h2>Tema</h2><div id="themes"></div></div>
+<div class="opt"><h2>Estrazione</h2>
+<label>Vincitori per giro <select id="k"></select></label>
+<label>Togli chi è già uscito <input type="checkbox" id="rem"></label>
+<label>Suoni <input type="checkbox" id="snd"></label>
+<label><span>Durata del giro: <span id="durv"></span> s</span> <input type="range" id="dur" min="2" max="12"></label></div>
+<div><h2>Ruote pronte</h2><div class="row" id="pre"></div>
+<div class="row" style="margin-top:16px"><button id="dup">Duplica questa ruota</button><button id="del">Elimina questa ruota</button></div></div>
+<div><h2>Ultime estrazioni</h2><ul id="hist"></ul><div class="row" style="margin-top:12px"><button id="hcopy">Copia</button><button id="hclear">Cancella</button></div></div>
+</section>
+</main>
+<div id="toast" role="status" hidden><span></span><button id="undo">Annulla</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),MAX=100,KEY='ruota-scelta-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- Temi ---------- */
+const T=[
+['magenta','Magenta','#d6006c','#fff','#fff','#2a0016','#c4005f','#fff','#2a0016','#ffe27a',['#2a0016','#ff6fb7','#fff','#ffc400','#8a0048']],
+['luna','Luna park','#c8102e','#fff','#fff6e0','#33060d','#c8102e','#fff','#5e0714','#ffe27a',['#ffc72c','#c8102e','#fff6e0','#00857c','#f26a1b']],
+['oceano','Oceano','#005f86','#fff','#fff','#04293a','#00739f','#fff','#04293a','#aef3ff',['#00b4c6','#04293a','#ffe9b0','#ff6b5e','#0084b4']],
+['agrumi','Agrumi','#ffb800','#3a1a00','#fffdf2','#3a1a00','#c24100','#fff','#3a1a00','#fffbe0',['#ff6a13','#fff3bf','#7ab51d','#e63329','#ffd84a']],
+['neon','Neon','#0c0a14','#fff','#1a1728','#f4f0ff','#ff2fa0','#16000c','#322b4d','#5dfdff',['#ff2fa0','#1fe0ff','#b6ff3c','#8b5cff','#ffe93b']],
+['pastello','Pastello','#ffd9e6','#4b2340','#fffafc','#4b2340','#a8386f','#fff','#b9809f','#fff',['#ffb3cd','#c4e7d4','#fff1b8','#c5dcf7','#dccaf2']],
+['natale','Natale','#0b5334','#fff','#fffaf0','#0e2b1d','#b3131f','#fff','#062e1c','#ffd86b',['#b3131f','#fffaf0','#12794c','#e0b13c']],
+['tramonto','Tramonto','#6a1b5d','#fff','#fff5ee','#3a0c33','#b52a5b','#fff','#320a2c','#ffd59a',['#ff7a4f','#ffc15e','#d43a6a','#8f2a78','#ffe6cf']],
+['bosco','Bosco','#25452f','#fff','#f8f6ea','#17281c','#35683f','#fff','#14251a','#f2e3a0',['#7fa650','#e6d9a8','#a4552c','#35683f','#d99a2b']],
+['giornale','Giornale','#d9d3c3','#1b1a17','#ebe6d8','#1b1a17','#c4005f','#fff','#1b1a17','#ebe6d8',['#1b1a17','#ebe6d8','#c4005f','#8d877a']]
+].map(a=>({id:a[0],n:a[1],bg:a[2],ink:a[3],p:a[4],pi:a[5],a:a[6],ai:a[7],rim:a[8],bulb:a[9],c:a[10]}));
+const lum=h=>{h=h.slice(1);if(h.length<6)h=[...h].map(x=>x+x).join('');const v=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const onC=h=>lum(h)>.2?'#160a10':'#fff';
+
+/* ---------- Emoji automatiche: radici di parole italiane e inglesi ---------- */
+const D=`🍕 pizz pizzeria margherita calzon|🍝 past spaghett carbonara amatrician lasagn gnocch penn ravioli tortellin gricia|🍔 burger hamburger panin mcdonald cheeseburger|🍟 patatin fritt fries|🌭 hotdog wurstel|🥪 sandwich tramezzin toast piadin focacc|🌮 taco tacos messican mexican|🌯 kebab burrito wrap shawarma|🥙 falafel greco pita|🍣 sushi sashimi giappones japanese poke|🍜 ramen noodle udon pho|🥟 raviol gyoza dumpling|🥡 cines chinese takeaway asporto|🍛 curry indian|🍚 riso rice risott paella|🥩 carn bistecc steak grigliat brace fiorentin|🍗 poll chicken alett|🥓 bacon pancett guancial|🍖 costin ribs barbecue bbq|🐟 pesc fish tonn salmon merluzz|🦐 gamber scampi shrimp|🦞 aragost astice lobster|🐙 polp octopus|🦑 calamar seppi|🥗 insalat salad vegan vegetarian verdur|🥣 zupp minestr soup minestron cereal|🍲 stufat spezzatin polent brodo|🥚 uov uova egg|🍳 frittat omelet colazion breakfast|🧀 formagg cheese mozzarell parmigian pecorin|🍞 pane pani bread|🥐 cornett croissant brioche|🥖 baguette|🧆 suppli arancin polpett|🍅 pomodor tomat|🥕 carot carrot|🥔 patat potato|🍆 melanzan|🥒 zucchin cetriol|🌽 mais corn|🧅 cipoll onion|🧄 aglio garlic|🌶️ peperoncin piccant spicy|🫑 peperon|🍄 fungh mushroom|🥦 broccol|🫘 fagiol lenticch ceci legum|🍎 mela apple mele|🍐 pera pere pear|🍊 aranc mandarin orange arancion|🍋 limon lemon|🍌 banan|🍉 anguri cocomer watermelon|🍇 uva grape|🍓 fragol strawberr|🍒 cilieg cherr|🍑 pesca pesche peach|🍍 ananas pineapple|🥝 kiwi|🥥 cocco coconut|🥑 avocado|🍈 melon|🫐 mirtill|🥜 arachid nocciolin|🌰 castagn|🍨 gelat icecream|🍰 tort cake dolc dessert tiramis cheesecake|🎂 complean birthday|🍩 ciambell donut|🍪 biscott cookie|🍫 cioccolat chocolate nutell|🍬 caramell candy|🍿 popcorn|🍯 miel honey|🥞 pancake crepe|🧇 waffle|☕ caff caffe coffee cappuccin espress bar|🍵 te the tea tisan|🥛 latt milk|🍺 birr beer pub|🍷 vin wine vino vini|🍸 cocktail martini gin|🍹 spritz aperitiv mojito|🥂 brindis prosecc spumant champagn|🥃 whisky whiskey rum amaro|🥤 coca cola bibit soda|💧 acqua water|🧃 succ juice|🍽️ cen cena pranz dinner lunch ristorant restaurant trattori|🛒 spes supermercat shopping|👨‍🍳 cucin cucinar cook cuoc|🎬 film cinema movie|📺 seri serie tv televisi netflix|📖 libr book legger lettur read|📚 studi studiar scuol biblioteca study school|🎵 music canzon song spotify|🎤 karaoke cantar cant concert sing|🎸 chitarr guitar rock|🎹 pianofort piano|🥁 batteri drum|🎧 podcast cuffi dj|🎮 videogioc videogam playstation ps5 xbox nintendo gioc gaming game|🎲 dado dadi dice monopoly risiko|♟️ scacch chess|🃏 cart burrac poker briscol scop jolly cards|🎯 freccett dart obiettiv bersagli|🎳 bowling|🎭 teatr theatre|🎨 art arte disegn dipinger pittur paint draw museo mostr|🎪 circo|🎡 lunapark giostr|🎉 fest party ballar|💃 ball danz dance discotec|📷 foto fotograf fotocamer camer photo shooting|📸 selfie polaroid|🎥 video riprendere regia|💡 luce luci idea idee light|💻 computer lavor work mac pc coding programmar|📱 telefon phone iphone smartphone chiamar|🖨️ stampant stampar|📧 mail email|🌐 internet sito web|🤖 robot ai claude|⚽ calci calcett football soccer|🏀 basket basketball|🎾 tennis padel|🏐 volley pallavol beachvolley|🏓 pingpong|🏉 rugby|⚾ baseball|🥊 box boxe pugilat|🥋 karate judo|🏋️ palestr gym pesi allenament|🧘 yoga meditazion relax pilates|🏃 cors correr running jogging|🚶 passeggiat camminar walk|🚴 bici biciclett bike ciclism|🏊 nuot piscin swim|⛷️ sci sciar ski|🏂 snowboard|⛸️ pattin pattinaggi|🎣 pescar pesca|🏄 surf|🏇 cavalcar equitazion|🥾 trekking escursion hiking|⛰️ montagn mountain|🏖️ mar mare spiaggi beach sea|🏕️ campeggi tend camping|🏞️ parc park lago natur|🌳 alber bosc tree forest|🌸 fior flower primaver|🌹 ros rosa rose|🌻 girasol|🌵 cactus desert|🍂 autunn autumn|☀️ sol sole estat sun summer|🌙 lun luna nott moon night|⭐ stell star|🌧️ pioggi rain|❄️ nev neve invern snow freddo|🌈 arcobalen rainbow|🔥 fuoc fire cald hot|🌊 onda onde onda wave|⚡ fulmin elettric|🌍 mond terr world|✈️ volo voli viagg aere vacanz travel flight|🚗 auto macchin car guidar aygo|🏍️ moto motorcycle|🛵 scooter vespa motorin|🚌 bus autobus|🚆 tren train|🚇 metro metropolitan|🚕 taxi uber|⛵ barc vel boat|🚢 nave navi crocier ship|🚀 razz spazi rocket space|🚲 monopattin|🏠 cas casa home divano|🏢 uffici office|🏨 hotel albergo|🏥 ospedal|🏰 castell|⛪ chies|🏛️ roma rome colosse storia|🗼 parig tokyo|🗽 newyork america usa|🎢 gardaland mirabilandia|🇮🇹 itali italy|🇫🇷 franci france|🇪🇸 spagn spain|🇩🇪 germani germany berlin|🇬🇧 inghilterr london londra england inglese|🇯🇵 giappon japan|🇨🇳 cina china shanghai pechin|🇬🇷 greci greece aten|🇵🇹 portogall lisbon portugal|🇧🇷 brasil brazil|🐶 cane cani dog cagnolin|🐱 gatt cat cats micio|🐭 top topo mouse|🐰 conigli rabbit|🦊 volp fox|🐻 ors orso bear|🐼 panda|🦁 leon lion|🐯 tigr tiger|🐮 mucc cow|🐷 maial pig|🐸 ran rana rane frog|🐵 scimmi monkey|🐔 gallin gallo|🐧 pinguin penguin|🐦 uccell bird|🦉 gufo owl|🐴 cavall horse|🦄 unicorn|🐝 ape api bee|🦋 farfall butterfl|🐢 tartarug turtle|🐍 serpent snake|🐬 delfin dolphin|🐳 balen whale|🦈 squal shark|🐘 elefant elephant|🦒 giraff|🐺 lup lupo wolf|🐑 pecor sheep|🦖 dinosaur|🐉 drag drago dragon|😴 dormir sonn pisol sleep nap riposar|🛁 bagn bath|🚿 docci shower|🧹 pulir pulizi scop spazzar clean|🧺 bucat lavatric laundry|🍴 piatt lavapiatt|🗑️ spazzatur immondizi trash|🛏️ letto camer|🪴 piant giardin|🔧 riparar aggiustar fix|🎁 regal gift present|🎄 natal christmas|🎅 babbo santa|🎃 halloween zucc|🐣 pasqu easter|🎆 capodann|💰 sold denar money ricc|💸 pagar paga offre conto|🏆 premi vincer vittori win|👑 re king regin queen|❤️ amor love cuor rosso red|💋 bacio baci kiss|🤗 abbracc hug|😂 barzellett rider joke|😱 paur horror scary|🕵️ giall thriller mister|👻 fantasm ghost|🧙 fantasy magi mago harry|🦸 superero marvel supereroe|👽 fantascienz alien scifi|💞 romantic|😈 penitenz obbligo dare|🤫 verita segret truth|✅ si yes ok vero true|❌ no mai fals false|🤷 forse maybe boh|🔁 ritenta riprov ancora again|⏭️ salta passo skip|🔵 blu azzurr blue|🟢 verd verde green|🟡 giallo yellow|🟣 viol viola purple|⚫ nero black|⚪ bianc white|🩷 magenta pink|👕 maglietta magliett vestit shirt|👟 scarp shoes|👜 bors bag|💍 matrimoni anell|💇 capell parrucchier|💄 trucc makeup|🩺 dottor medico doctor|👶 bambin baby|👵 nonn nonna|👩 mamma mamm mom|👨 papa dad|👫 amic friend|👮 polizi|🅰️ testa|🅱️ croce|📅 lunedi martedi mercoledi giovedi venerdi sabato domenica|⏰ svegli orari|☎️ telefonat|✍️ scriver writ|🧩 puzzle|🪁 aquilon|🧵 cucir|🎰 slot casino|🏁 formula1 f1 gara`;
+const dict=[];D.split('|').forEach(l=>{const[e,...w]=l.trim().split(' ');w.forEach(x=>dict.push([x,e]))});
+const NUM=['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+const POOL=[...'🌟🎈🦊🚀🍀💎🐙🎯🌵🦄🍭🔮🎸🐳🪐🐝🏆🧩🦜🍄🎨🐼🛸🌈🦩🎲🐸🧃🦋🎺🐯🪩🌻🦖🍩🐨🎳🧸🦔🍉'];
+const auto=t=>{
+ const s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ if(/^\d+$/.test(s))return NUM[+s]||'🎱';
+ let best=0,em='';
+ for(const w of s.split(/[^a-z0-9]+/))for(const[k,e]of dict){
+  const d=w.length-k.length;
+  if((w===k||(k.length>3&&d>0&&d<3&&w.startsWith(k)))){const v=k.length*2+(d?0:1);if(v>best){best=v;em=e}}
+ }
+ if(em)return em;
+ let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return POOL[h%POOL.length];
+};
+const RE=/(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)/u;
+const em=i=>i.e||auto(i.t);
+
+/* ---------- Stato ---------- */
+let uid=Date.now();const id=()=>(uid++).toString(36);
+const parse=s=>s.split(/[\n;]|,(?!\d)/).map(x=>x.trim()).filter(Boolean).map(x=>{
+ let e=null,w=1,m=x.match(RE);
+ if(m&&(m.index===0||m.index+m[0].length===x.length)){e=m[0];x=(x.slice(0,m.index)+x.slice(m.index+m[0].length)).trim()}
+ m=x.match(/^(.*\S)\s+[x×*]\s?(\d{1,2})$/i);if(m){x=m[1];w=Math.min(10,Math.max(1,+m[2]))}
+ return{id:id(),t:(x||e).slice(0,60),e,w};
+});
+const PRE={
+'Cosa si mangia':'Pizza,Sushi,Hamburger,Carbonara,Kebab,Poke,Ramen,Insalata,Tacos,Pollo,Risotto,Panino',
+'Cosa facciamo':'Cinema,Bowling,Passeggiata,Videogiochi,Karaoke,Aperitivo,Museo,Serie TV,Giochi di carte,Restare a casa',
+'Sì o no':'Sì,No,Forse,Ritenta',
+'Genere di film':'Horror,Commedia 😂,Fantascienza,Thriller,Romantico,Fantasy,Supereroi,Animazione 🐭,Western 🤠,Guerra 🪖',
+'Chi paga':'Chi ha scelto il posto,Il più giovane 👶,Il più anziano 🧓,Si divide 🤝,Chi è arrivato tardi ⏰,Paga chi gira 💸',
+'Faccende':'Lavare i piatti,Bucato,Spazzatura,Spesa,Pulire il bagno,Piante,Cucinare,Riposarsi',
+'Numeri 1-100':Array.from({length:100},(_,i)=>i+1).join('\n')};
+const mk=(n,s='')=>({id:id(),n,i:parse(s),h:[]});
+let S,shown=[],arcs=[],rot=0,spin=null,winners=[],past=[],tt;
+const W=()=>S.w.find(x=>x.id===S.cur)||S.w[0],act=()=>W().i.filter(x=>!x.off);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mark=()=>{past.push(JSON.stringify(S));if(past.length>20)past.shift()};
+const toast=(s,u)=>{$('toast').firstElementChild.textContent=s;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?6000:2500)};
+const theme=()=>T.find(t=>t.id===S.th)||T[0];
+
+/* ---------- Disegno ---------- */
+const colour=(i,n)=>{const c=theme().c,k=c.length;return c[i===n-1&&n>1&&i%k===0?(k>>1):i%k]};
+const FE='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+function paint(){
+ const px=$('wheel').clientWidth;if(!px)return;
+ const q=Math.min(3,devicePixelRatio||1),t=theme(),C=px/2,ctxOf=c=>{c.width=c.height=px*q;const x=c.getContext('2d');x.scale(q,q);x.translate(C,C);return x};
+ let x=ctxOf($('rim'));
+ x.fillStyle=t.rim;x.beginPath();x.arc(0,0,C,0,7);x.fill();
+ for(let i=0;i<28;i++){const a=(i+.5)/28*2*Math.PI;x.fillStyle=t.bulb;x.globalAlpha=i%2?.55:1;x.beginPath();x.arc(Math.cos(a)*C*.955,Math.sin(a)*C*.955,C*.018,0,7);x.fill()}
+ x=ctxOf($('disc'));const R=C*.91,n=shown.length;
+ if(!n){x.fillStyle=t.p;x.globalAlpha=.25;x.beginPath();x.arc(0,0,R,0,7);x.fill();return}
+ const got=new Set(winners.map(w=>w.id));
+ shown.forEach((it,i)=>{
+  const[a,b]=arcs[i],col=colour(i,n),s=(a-90)*Math.PI/180,e=(b-90)*Math.PI/180,m=(s+e)/2,g=Math.min(e-s,1.2);
+  x.beginPath();x.moveTo(0,0);x.arc(0,0,R,s,e);x.closePath();x.fillStyle=col;x.fill();
+  if(n>1){x.strokeStyle=t.rim;x.lineWidth=n>50?.6:1.5;x.stroke()}
+  x.save();x.rotate(m);x.fillStyle=onC(col);x.textBaseline='middle';
+  const f=Math.min(R*.1,g*R*.72*.72);
+  const num=/^\d{1,4}$/.test(it.t)&&!it.e;
+  if(num){x.font='800 '+Math.min(R*.12,g*R*.78)+'px Figtree,sans-serif';x.textAlign='center';x.translate(R*(f<8.5&&i%2?.8:.92),0);x.rotate(Math.PI/2);x.fillText(it.t,0,0)}
+  else if(f<8.5){ // tante voci: solo emoji, su due anelli
+   const f2=Math.min(R*.09,g*R*1.35);x.font=f2+'px '+FE;x.textAlign='center';x.translate(R*(i%2?.8:.92),0);x.rotate(Math.PI/2);x.fillText(em(it),0,0);
+  }else{
+   const fe=Math.min(R*.15,f*1.4);x.textAlign='right';x.font=fe+'px '+FE;x.fillText(em(it),R*.96,0);
+   x.font='800 '+f+'px Figtree,sans-serif';let s2=it.t,room=R*.66-fe*1.3;const mw=x.measureText(s2).width;if(mw>room)x.font='800 '+Math.max(8,f*.62,f*room/mw*.97)+'px Figtree,sans-serif';
+   if(x.measureText(s2).width>room){while(s2&&x.measureText(s2+'…').width>room)s2=[...s2].slice(0,-1).join('');s2+='…'}
+   x.fillText(s2,R*.95-fe*1.3,0);
+  }
+  x.restore();
+  if(got.has(it.id)){x.beginPath();x.arc(0,0,R-3,s,e);x.lineWidth=7;x.strokeStyle=t.p;x.stroke()}
+ });
+ const gr=x.createRadialGradient(0,0,R*.86,0,0,R);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#0004');x.fillStyle=gr;x.beginPath();x.arc(0,0,R,0,7);x.fill();
+}
+function build(){
+ shown=act().map(x=>({...x}));const tot=shown.reduce((s,x)=>s+x.w,0);let a=0;
+ arcs=shown.map(x=>{const b=a+x.w/tot*360;const r=[a,b];a=b;return r});
+}
+const at=()=>{const p=((-rot%360)+360)%360,i=arcs.findIndex(a=>p<a[1]);return i<0?arcs.length-1:i};
+const turn=()=>{$('disc').style.transform=`rotate(${rot}deg)`};
+const now=(s,win)=>{$('now').firstElementChild.textContent=s;$('now').classList.toggle('win',!!win)};
+function idle(){now(shown.length?(winners.length?$('now').textContent:'Gira la ruota'):W().i.length?'Sono uscite tutte':'Aggiungi le tue voci')}
+function counts(){
+ const n=W().i.length,a=act().length;
+ $('count').textContent=n?(a===n?`${n} ${n===1?'voce':'voci'} su ${MAX}`:`${a} in gioco, ${n-a} fuori`):'Nessuna voce';
+ $('go').textContent=spin?'Salta':!a&&n?'Ricarica':'Gira';$('go').style.fontSize=!a&&n&&!spin?'clamp(13px,3.6vw,20px)':'';$('go').disabled=!n;
+ $('all').disabled=a===n;$('mix').disabled=n<2;$('clear').disabled=$('copy').disabled=!n;$('add').disabled=n>=MAX;
+}
+function wins(){$('wins').innerHTML=winners.length>1?winners.map(w=>`<li>${esc(em(w)+' '+w.t)}</li>`).join(''):''}
+function list(){
+ let k=0;const it=W().i,n=act().length;
+ $('list').innerHTML=it.map((x,j)=>{const c=x.off?'transparent':colour(k++,n);
+ return`<li data-id="${x.id}" class="${x.off?'off':''}"><button class="on" aria-pressed="${!x.off}" aria-label="In gioco" style="background:${c};color:${x.off?'inherit':onC(c)}">${x.off?'':'✓'}</button><input class="e" id="e${j}" aria-label="Emoji" value="${esc(em(x))}"><input class="t" id="t${j}" aria-label="Voce" maxlength="60" value="${esc(x.t)}"><select class="q" id="q${j}" aria-label="Quante volte">${Array.from({length:10},(_,i)=>`<option value="${i+1}"${x.w===i+1?' selected':''}>×${i+1}</option>`).join('')}</select><button class="x" aria-label="Elimina ${esc(x.t)}">×</button></li>`}).join('');
+}
+function hist(){const h=W().h;$('hist').innerHTML=h.length?h.map(x=>`<li><time>${esc(x.d)}</time><span>${esc(x.s)}</span></li>`).join(''):'<li>Qui compaiono i risultati dei tuoi giri.</li>';$('hcopy').disabled=$('hclear').disabled=!h.length}
+function skin(){
+ const t=theme(),r=document.documentElement;for(const k of['bg','ink','p','pi','a','ai','rim','bulb'])r.style.setProperty('--'+k,t[k]);
+ document.querySelector('meta[name=theme-color]').content=t.bg;
+ r.style.colorScheme=lum(t.p)<.2?'dark':'light';
+ $('themes').innerHTML=T.map(t=>`<button data-t="${t.id}" aria-pressed="${t.id===S.th}"><i style="border-color:${t.rim};background:conic-gradient(${[...t.c,...t.c].slice(0,t.c.length*2).map((c,i,a)=>`${c} ${i/a.length*360}deg ${(i+1)/a.length*360}deg`)})"></i>${t.n}</button>`).join('');
+}
+function all(){ // ridisegna tutto
+ build();skin();
+ $('pick').innerHTML=S.w.map(w=>`<option value="${w.id}">${esc(w.n||'Senza nome')}</option>`).join('');$('pick').value=W().id;
+ $('name').value=W().n;$('k').value=S.k;$('rem').checked=S.rem;$('snd').checked=S.snd;$('dur').value=S.dur;$('durv').textContent=S.dur;
+ list();hist();wins();counts();idle();turn();paint();save();
+}
+const reset=()=>{winners=[]};
+const change=f=>{mark();f();reset();all()};
+
+/* ---------- Suono e festa ---------- */
+let ac,last=0;
+const beep=(f,d,v,w=0,ty='triangle')=>{if(!S.snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function party(){
+ [523,659,784,1047].forEach((f,i)=>beep(f,.35,.14,i*.09));if(calm())return;
+ const b=$('wheel').getBoundingClientRect(),c=theme().c;
+ for(let i=0;i<44;i++){const s=document.createElement('i');s.className='fly';s.style.background=c[i%c.length];document.body.append(s);
+  const x=b.left+b.width/2,y=b.top+b.height*.2,dx=(Math.random()-.5)*b.width*1.3,up=Math.random()*150+40;
+  if(!s.animate){s.remove();continue}
+  s.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x+dx*.7}px,${y-up}px) rotate(${dx}deg)`,offset:.3,easing:'ease-in'},{transform:`translate(${x+dx}px,${innerHeight+30}px) rotate(${dx*5}deg)`}],{duration:1500+Math.random()*1100,easing:'ease-out'}).onfinish=()=>s.remove()}
+}
+
+/* ---------- Giro ---------- */
+const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/2**32};
+function choose(){ // sorteggio equo, pesato sulle ripetizioni, senza doppioni nello stesso giro
+ const got=new Set(winners.map(w=>w.id)),c=shown.map((x,i)=>i).filter(i=>!got.has(shown[i].id));
+ let r=rnd()*c.reduce((s,i)=>s+shown[i].w,0);for(const i of c){r-=shown[i].w;if(r<0)return i}return c[c.length-1];
+}
+function leg(first){
+ const i=choose(),[a,b]=arcs[i],pos=a+(b-a)*(.12+rnd()*.76),d=((-pos-rot)%360+360)%360,ms=calm()?1:first?S.dur*1000:Math.min(2200,S.dur*600);
+ spin={i,from:rot,to:rot+d+360*(first?Math.max(3,Math.round(S.dur*1.1)):2),t0:0,ms,seen:-1,skip:false};requestAnimationFrame(step);
+}
+function step(ts){
+ const s=spin;if(!s)return;if(!s.t0)s.t0=ts;
+ const p=s.skip?1:Math.min(1,(ts-s.t0)/s.ms);rot=s.from+(s.to-s.from)*(1-(1-p)**4);turn();
+ const j=at();if(j!==s.seen){s.seen=j;const x=shown[j];now(em(x)+' '+x.t);if(ts-last>32){last=ts;beep(900,.035,.09,0,'square');if(!calm()&&$('pin').animate)$('pin').animate([{transform:'rotate(-14deg)'},{transform:'none'}],{duration:110})}}
+ if(p<1)return requestAnimationFrame(step);
+ const x=shown[s.i];rot=((rot%360)+360)%360;turn();winners.push(x);wins();paint();now(em(x)+' '+x.t);
+ if(winners.length<Math.min(S.k,shown.length)){if(s.skip||calm()){leg(false);spin.skip=true}else setTimeout(()=>leg(false),500);return}
+ done();
+}
+function done(){
+ spin=null;$('panel').inert=false;$('pick').disabled=$('new').disabled=false;
+ const w=W(),got=new Set(winners.map(x=>x.id));if(S.rem)w.i.forEach(x=>{if(got.has(x.id))x.off=true});
+ w.h.unshift({d:new Date().toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),s:winners.map(x=>em(x)+' '+x.t).join(', ')});w.h.length=Math.min(w.h.length,50);
+ if(winners.length>1)now(winners.length+' vincitori',1);else{$('now').classList.remove('win');void $('now').offsetWidth;$('now').classList.add('win');$('wins').innerHTML=''}
+ $('now').setAttribute('aria-live','polite');list();hist();counts();save();party();
+}
+function go(){
+ if(spin){spin.skip=true;return}
+ if(!W().i.length)return;
+ if(!act().length)return change(()=>W().i.forEach(x=>x.off=false));
+ try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
+ $('now').setAttribute('aria-live','off');$('toast').hidden=true;winners=[];build();wins();paint();$('panel').inert=true;$('pick').disabled=$('new').disabled=true;leg(true);counts();
+}
+
+/* ---------- Comandi ---------- */
+const copy=async s=>{try{await navigator.clipboard.writeText(s);toast('Copiato')}catch{toast('Copia non riuscita')}};
+function add(){
+ const l=parse($('txt').value);if(!l.length)return $('txt').focus();
+ const free=MAX-W().i.length,ok=l.slice(0,free);change(()=>W().i.push(...ok));$('txt').value='';$('list').scrollTop=1e6;
+ if(l.length>free)toast(`Limite di ${MAX}: ${l.length-free} voci non aggiunte`);
+}
+const newWheel=(n,s)=>{change(()=>{const w=mk(n,s);S.w.push(w);S.cur=w.id})};
+function wire(){
+ $('k').innerHTML=Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join('');
+ $('pre').innerHTML=Object.keys(PRE).map(k=>`<button>${esc(k)}</button>`).join('');
+ $('go').onclick=go;$('disc').onclick=go;$('add').onclick=add;
+ $('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
+ $('pick').onchange=e=>{S.cur=e.target.value;reset();all()};
+ $('new').onclick=()=>{newWheel('Ruota '+(S.w.length+1));$('txt').focus()};
+ $('name').oninput=e=>{W().n=e.target.value;$('pick').selectedOptions[0].textContent=W().n||'Senza nome';save()};
+ $('mix').onclick=()=>change(()=>{const a=W().i;for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}});
+ $('all').onclick=()=>change(()=>W().i.forEach(x=>x.off=false));
+ $('clear').onclick=()=>{change(()=>W().i=[]);toast('Elenco svuotato',1)};
+ $('copy').onclick=()=>copy(W().i.map(x=>em(x)+' '+x.t+(x.w>1?' x'+x.w:'')).join('\n'));
+ $('hcopy').onclick=()=>copy(W().h.map(x=>x.d+'  '+x.s).join('\n'));
+ $('hclear').onclick=()=>{mark();W().h=[];hist();save();toast('Estrazioni cancellate',1)};
+ $('dup').onclick=()=>{change(()=>{const w=JSON.parse(JSON.stringify(W()));w.id=id();w.n+=' (copia)';w.h=[];S.w.push(w);S.cur=w.id});toast('Ruota duplicata')};
+ $('del').onclick=()=>{change(()=>{S.w=S.w.filter(x=>x!==W());if(!S.w.length)S.w=[mk('La mia ruota')];S.cur=S.w[0].id});toast('Ruota eliminata',1)};
+ $('undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());reset();all();$('toast').hidden=true}};
+ $('pre').onclick=e=>{const b=e.target.closest('button');if(b){newWheel(b.textContent,PRE[b.textContent]);$('stage').scrollIntoView({behavior:calm()?'auto':'smooth'})}};
+ $('themes').onclick=e=>{const b=e.target.closest('button');if(b){S.th=b.dataset.t;skin();paint();list();save();$('themes').querySelector(`[data-t=${S.th}]`).focus({preventScroll:true})}};
+ $('k').onchange=e=>{S.k=+e.target.value;save()};$('rem').onchange=e=>{S.rem=e.target.checked;save()};$('snd').onchange=e=>{S.snd=e.target.checked;save()};
+ $('dur').oninput=e=>{S.dur=+e.target.value;$('durv').textContent=S.dur;save()};
+ const item=e=>W().i.find(x=>x.id===e.target.closest('li')?.dataset.id);
+ const soft=()=>{reset();build();wins();paint();counts();idle();save()};
+ $('list').onclick=e=>{const x=item(e),b=e.target.closest('button');if(!x||!b)return;const y=$('list').scrollTop;
+  if(b.className==='x'){change(()=>W().i=W().i.filter(z=>z.id!==x.id));toast('Voce eliminata',1)}else change(()=>{const z=W().i.find(z=>z.id===x.id);z.off=!z.off});$('list').scrollTop=y};
+ $('list').oninput=e=>{const x=item(e);if(x&&e.target.className==='t'){x.t=e.target.value;if(!x.e)e.target.previousElementSibling.value=auto(x.t);soft()}};
+ $('list').onfocusin=null;$('list').addEventListener('focusin',e=>{if(e.target.className==='e')e.target.select()});
+ $('list').onchange=e=>{const x=item(e),c=e.target.className;if(!x)return;
+  if(c==='q')x.w=+e.target.value;else if(c==='e'){const m=e.target.value.match(RE);x.e=m?m[0]:null;e.target.value=em(x)}else if(c==='t'&&!x.t.trim()){W().i=W().i.filter(z=>z!==x);list()}soft()};
+ document.addEventListener('keydown',e=>{if(e.key===' '&&e.target===document.body){e.preventDefault();go()}});
+}
+function start(d){
+ S=d&&d.w?d:null;if(!S)try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(!S||!Array.isArray(S.w)||!S.w.length){const a=mk('Cosa si mangia',PRE['Cosa si mangia']);S={w:[a,mk('Cosa facciamo',PRE['Cosa facciamo'])],cur:a.id,th:'magenta',k:1,rem:false,snd:true,dur:5}}
+ wire();if(d&&d.txt)$('txt').value=d.txt;all();
+ const ro=new ResizeObserver(paint);ro.observe($('wheel'));document.fonts?.ready.then(paint);
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,txt:$('txt').value}));
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script></body></html>
