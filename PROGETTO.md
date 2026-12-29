@@ -102,6 +102,8 @@ Fatta in Chrome, con server MQTT locale e telefoni simulati. Esito positivo per:
 
 Tempo per turno fisso a 60 secondi, menu speciale con 7 tocchi sul logo o sul codice stanza, colore del tavolo a scelta (resta su quel dispositivo). Chat anche nella stanza d'attesa: chi arriva dopo riceve i messaggi già scritti. Robottino accanto a chi è sostituito dal computer, burrachi in una colonna sola, giochi corti impilati quando sono tanti.
 
+**29 dicembre, torneo.** Coppie fisse (4, 8, 12 o 16), gironi da 4 con tre partite a testa, poi eliminazione secca. Mano singola, 3 mani, 505, 1005 o 2005 punti, scelti a parte per girone e finali. Regole e tabellone in `torneo.js`, calcolati allo stesso modo su ogni telefono. Nessun server in più.
+
 ## Metterlo su un altro sito
 
 Si copiano le cartelle così come sono: QR e link si adattano all'indirizzo. Serve **HTTPS**, senza il quale cifratura e microfono non funzionano. La tombola pesa circa 520 KB, circa 190 KB se il server comprime: 100 aperture sono una cinquantina di MB. Un hosting condiviso basta per le pagine, ma non per il server MQTT. Dopo il caricamento la partita non passa dal sito ma dai server MQTT.
