@@ -31,6 +31,10 @@ python3 tombola/src/build.py
 
 Lo script ricompone `index.html` e aggiorna le impronte degli script nella regola di sicurezza (CSP). Con una modifica a mano in `index.html` il browser blocca il gioco. Librerie incluse: mqtt.js 5.10.4 e qrcode-generator 1.4.4, licenza MIT. Burraco e tabellone non hanno questo passaggio.
 
+### Aggiungere un gioco alla pagina iniziale
+
+In `index.html` si aggiunge un riquadro dentro `<nav>`: `<a class="COLORE" href="cartella/"><svg viewBox="0 0 200 200">…</svg><span><b>Nome</b>Descrizione</span></a>`. Colori: `sole`, `panna`, `notte`, `magenta`, diversi da quelli vicini. Con un numero dispari l'ultimo occupa tutta la riga. I disegni usano solo i colori della pagina e un contorno `#33031f` da 6. La classe `mv` indica la parte che si muove al passaggio del mouse.
+
 ## Tombola: cosa fa
 
 - **Cartelle:** 100 fisse (la 37 è sempre la stessa), massimo 4 a testa, anteprima prima di prenderle. Se due toccano la stessa va al primo.
