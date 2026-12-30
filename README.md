@@ -6,6 +6,7 @@ Giochi da fare insieme, nel browser, senza installare niente.
 - `burraco/`: burraco online tra amici, con stanza e link d'invito
 - `tabellone/`: frase misteriosa sul computer, telefono come telecomando
 - `ruota/`: ruota della scelta con voci proprie, emoji automatiche e temi di colore
+- `filo/`: cinque parole legate a una parola misteriosa, tre livelli di difficoltà
 
 Per i dettagli tecnici: `PROGETTO.md`.
 
