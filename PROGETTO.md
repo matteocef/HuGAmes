@@ -21,6 +21,7 @@ Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabello
 | `burraco/` | Burraco online: `engine.js` regole, `app.js` interfaccia e rete, `style.css` |
 | `tabellone/index.html` | Frase misteriosa: computer come tabellone, telefono come telecomando |
 | `ruota/index.html` | Ruota della scelta, tutta in un file più due font |
+| `churrasco/index.html` | Secret Santa Churrasco 2027, pagina privata del gruppo. **Generata e cifrata: non modificarla a mano** |
 
 Per modificare la tombola si cambiano i file in `tombola/src/` e si rilancia:
 
@@ -114,6 +115,14 @@ Aggiunta il 29 dicembre 2026. Funziona da sola su un dispositivo, senza rete né
 - Da 1 a 10 vincitori per giro senza doppioni, con opzione per togliere chi è già uscito. Sorteggio con `crypto.getRandomValues`.
 - Dieci temi nell'elenco `T`, ruote pronte in `PRE`.
 - Dati in `localStorage`, chiave `ruota-scelta-v1`: restano su quel browser.
+
+## Secret Santa Churrasco 2027
+
+Regole, sorteggio dell'ordine e conteggio degli scambi. Il contenuto è cifrato (AES-GCM, chiave PBKDF2 dalla password): qui nel repo si legge solo la schermata d'ingresso. Non è collegato dalla pagina iniziale.
+
+- La password e il file in chiaro non vanno mai messi nel repo, che è pubblico.
+- Maiuscole e spazi nella password non contano. Dopo il primo ingresso il telefono la ricorda.
+- Le scelte e la griglia restano sul telefono di chi le tocca, non si sincronizzano.
 
 ## Metterlo su un altro sito
 
