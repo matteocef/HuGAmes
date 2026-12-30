@@ -7,6 +7,7 @@ Giochi da fare insieme, nel browser, senza installare niente.
 - `tabellone/`: frase misteriosa sul computer, telefono come telecomando
 - `ruota/`: ruota della scelta con voci proprie, emoji automatiche e temi di colore
 - `filo/`: cinque parole legate a una parola misteriosa, tre livelli di difficoltà
+- `fantanatale/`: il fanta del pranzo di Natale, con squadre di parenti, bonus, malus e minigiochi
 
 Per i dettagli tecnici: `PROGETTO.md`.
 

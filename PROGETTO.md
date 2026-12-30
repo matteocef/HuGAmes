@@ -15,13 +15,14 @@ Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabello
 
 | Percorso | Contenuto |
 | --- | --- |
-| `index.html` | Pagina iniziale con i cinque giochi |
+| `index.html` | Pagina iniziale con i sei giochi |
 | `tombola/index.html` | Tombola pubblicata, tutto in un file. **Generata: non modificarla a mano** |
 | `tombola/src/` | Sorgenti della tombola: `app.js`, `style.css`, `body.html`, `cards.txt`, librerie e `build.py` |
 | `burraco/` | Burraco online: `engine.js` regole, `app.js` interfaccia e rete, `style.css` |
 | `tabellone/index.html` | Frase misteriosa: computer come tabellone, telefono come telecomando |
 | `ruota/index.html` | Ruota della scelta, tutta in un file più due font |
 | `filo/` | Il filo: `index.html` gioco, `parole.js` parole, `controlla.js` controllo delle parole |
+| `fantanatale/index.html` | FantaNatale: squadra di parenti, bonus e malus, cinque minigiochi. Tutto in un file più due font |
 | `churrasco/index.html` | Secret Santa Churrasco 2027, pagina privata del gruppo. **Generata e cifrata: non modificarla a mano** |
 
 Per modificare la tombola si cambiano i file in `tombola/src/` e si rilancia:
@@ -131,6 +132,16 @@ Aggiunto il 30 dicembre 2026. Cinque parole sono tutte legate a una parola miste
 - **Sfida un amico:** il link `filo/#medio-7` apre le stesse cinque parole. Il numero è la posizione nella lista, quindi le partite nuove vanno aggiunte in fondo al livello.
 - **Parole:** in `parole.js`, una riga per partita. Dopo una modifica: `node filo/controlla.js`. Le soluzioni sono leggibili nel repo.
 - Dati in `localStorage`, chiave `filo-v1`: punti, serie e partite già viste restano su quel browser.
+
+## FantaNatale
+
+Aggiunto il 30 dicembre 2026. Ogni allenatore compra 7 personaggi su 20 con 100 Babbi: 5 titolari, 2 riserve, un capitano che vale doppio. Si gioca dalla Vigilia all'Epifania.
+
+- **Senza rete:** le squadre passano da un telefono all'altro con codici da incollare. `FN1.` è una squadra, `FNL1.` tutta la lega. Uno solo, il Notaio, segna bonus e malus e rimanda il codice lega. La classifica non si aggiorna da sola.
+- **Personaggi e punti:** elenco `P` (prezzo, aspetto, bonus e malus personali), costante `G` (bonus comuni; gli Extra valgono anche per le riserve). Gli id non vanno cambiati, altrimenti i codici già mandati non valgono più.
+- **Minigiochi:** tombola, sette e mezzo, quiz, memory, caccia ai regali, in `GM`. Conta la prima partita del giorno, fino a 10 punti. Domande del quiz in `Q`, la prima risposta è quella giusta.
+- Dati in `localStorage`, chiave `fantanatale1`: restano su quel browser. Il codice lega fa da copia di sicurezza.
+- I codici non sono firmati: chi sa come sono fatti può modificarsi i punti.
 
 ## Secret Santa Churrasco 2027
 
