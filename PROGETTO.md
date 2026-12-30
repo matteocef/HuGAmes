@@ -1,6 +1,6 @@
 # HuGAmes: stato del progetto
 
-Aggiornato al 29 dicembre 2026. Questo file serve per riprendere il lavoro da un'altra chat, da Claude Code o da un'altra persona.
+Aggiornato al 30 dicembre 2026. Questo file serve per riprendere il lavoro da un'altra chat, da Claude Code o da un'altra persona.
 
 ## Cos'è
 
@@ -15,12 +15,13 @@ Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabello
 
 | Percorso | Contenuto |
 | --- | --- |
-| `index.html` | Pagina iniziale con i quattro giochi |
+| `index.html` | Pagina iniziale con i cinque giochi |
 | `tombola/index.html` | Tombola pubblicata, tutto in un file. **Generata: non modificarla a mano** |
 | `tombola/src/` | Sorgenti della tombola: `app.js`, `style.css`, `body.html`, `cards.txt`, librerie e `build.py` |
 | `burraco/` | Burraco online: `engine.js` regole, `app.js` interfaccia e rete, `style.css` |
 | `tabellone/index.html` | Frase misteriosa: computer come tabellone, telefono come telecomando |
 | `ruota/index.html` | Ruota della scelta, tutta in un file più due font |
+| `filo/` | Il filo: `index.html` gioco, `parole.js` parole, `controlla.js` controllo delle parole |
 | `churrasco/index.html` | Secret Santa Churrasco 2027, pagina privata del gruppo. **Generata e cifrata: non modificarla a mano** |
 
 Per modificare la tombola si cambiano i file in `tombola/src/` e si rilancia:
@@ -119,6 +120,17 @@ Aggiunta il 29 dicembre 2026. Funziona da sola su un dispositivo, senza rete né
 - Da 1 a 10 vincitori per giro senza doppioni, con opzione per togliere chi è già uscito. Sorteggio con `crypto.getRandomValues`.
 - Dieci temi nell'elenco `T`, ruote pronte in `PRE`.
 - Dati in `localStorage`, chiave `ruota-scelta-v1`: restano su quel browser.
+
+## Il filo
+
+Aggiunto il 30 dicembre 2026. Cinque parole sono tutte legate a una parola misteriosa da indovinare. Funziona da solo su un dispositivo, senza rete né stanze.
+
+- **Livelli:** facile (90 secondi, 100 punti, si vede il numero di lettere), medio (60 secondi, 200 punti), difficile (60 secondi, 300 punti). 30 partite per livello. Il tempo si può togliere.
+- **Punti:** ogni errore e ogni lettera chiesta dimezzano i punti della partita. Se è sbagliata solo la fine (singolare e plurale) il gioco avvisa e non toglie niente.
+- **Il filo è il tempo:** si accorcia lungo le cinque etichette. Alla fine compare il legame di ogni parola.
+- **Sfida un amico:** il link `filo/#medio-7` apre le stesse cinque parole. Il numero è la posizione nella lista, quindi le partite nuove vanno aggiunte in fondo al livello.
+- **Parole:** in `parole.js`, una riga per partita. Dopo una modifica: `node filo/controlla.js`. Le soluzioni sono leggibili nel repo.
+- Dati in `localStorage`, chiave `filo-v1`: punti, serie e partite già viste restano su quel browser.
 
 ## Secret Santa Churrasco 2027
 
