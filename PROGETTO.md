@@ -7,7 +7,7 @@ Aggiornato al 29 dicembre 2026. Questo file serve per riprendere il lavoro da un
 Raccolta di giochi da fare insieme nel browser: uno schermo grande fa da tabellone, i telefoni entrano con un QR code. Nessuna app, nessun account, nessun server nostro.
 
 - Repo: `matteocef/HuGAmes`, pubblicato con GitHub Pages da `main`, cartella `/ (root)`
-- Sito: https://matteocef.github.io/HuGAmes/ (attenzione alle maiuscole)
+- Sito: https://games.matteocef.com/ (dominio su Aruba, CNAME `games` verso `matteocef.github.io`; il file `CNAME` nel repo non va tolto). I vecchi link `matteocef.github.io/HuGAmes/` rimandano qui
 - Il vecchio repo `GuuuDaaaa` tiene ancora online burraco e tabellone. Il suo burraco mostra un avviso di trasloco e dalle 23 del 26 dicembre 2026 porta da solo a quello di HuGAmes. Le modifiche nuove si fanno qui.
 - Non copiati qui: la variante "BL" del burraco (test riservato con codice) e Prisma Lab.
 

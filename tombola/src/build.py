@@ -9,7 +9,7 @@ scripts = [r('mqtt.min.js'), r('qr.js'), r('app.js').replace('%%CARDS%%', r('car
 assert not any('</script' in s.lower() for s in scripts)
 h = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() for s in scripts)
 servers = ' '.join(sorted({re.match(r'wss://[^/]+', u)[0] for u in re.findall(r"'(wss://[^']+)'", r('app.js'))}))
-csp = (f"default-src 'none'; script-src {h}; style-src 'unsafe-inline'; font-src data:; img-src data:; "
+csp = (f"default-src 'none'; script-src {h}; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; "
        f"connect-src {servers} ws://localhost:*; worker-src blob:; base-uri 'none'; form-action 'none'")
 page = f'''<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
@@ -18,6 +18,8 @@ page = f'''<!DOCTYPE html>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="theme-color" content="#9c0c60">
 <style>
 {r('fonts.css')}{r('style.css')}</style></head><body>
